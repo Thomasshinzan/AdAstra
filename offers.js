@@ -1,5 +1,5 @@
-import { state } from "./script.js";
-import { getActionCostMultiplier, getActionIncomeMultiplier } from "./facilities.js";
+import { state } from "./script.js?v=2";
+import { getActionCostMultiplier, getActionIncomeMultiplier } from "./facilities.js?v=2";
 
 function randomInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -65,7 +65,7 @@ function calculateOfferMoney(member, action, months) {
     const prog = member.actionProgress?.[action.id] || { lv: 1, exp: 0 };
     const baseMult = cfg.requestRewardMultiplier || 2.2;
     const statBonus = 1 + (avgStat / 100) * 1.0;
-    const fameBonus = 1 + Math.min(5.0, fame / 100);
+    const fameBonus = 1 + Math.min(2.0, fame / 100);
     const lvBonus = 1 + (prog.lv - 1) * (cfg.actionLvBonusRate || 0.35);
     const facilityMult = getActionIncomeMultiplier(action.id);
     const total = baseMonthly * baseMult * months * statBonus * fameBonus * lvBonus * facilityMult;

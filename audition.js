@@ -5,9 +5,9 @@ import {
   clearWaitTimer,
   updateAllViews,
   saveGame
-} from "./script.js";
-import { refreshMemberOffers } from "./offers.js";
-import { getAuditionStatMultiplier } from "./facilities.js";
+} from "./script.js?v=2";
+import { refreshMemberOffers } from "./offers.js?v=2";
+import { getAuditionStatMultiplier } from "./facilities.js?v=2";
 
 const els = {
   auditionCapBadge: document.getElementById("auditionCapBadge"),
