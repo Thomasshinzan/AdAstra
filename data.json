@@ -245,13 +245,11 @@
       "id": "resort",
       "label": "保養所",
       "cost": 5280000,
-      "desc": "休暇の費用 -50% / 性格上昇 +10%",
+      "desc": "休暇の体力回復 +50% / 性格上昇 +10%",
       "effects": {
-        "costReduction": {
-          "rest": 0.5
-        },
         "statGainBonus": {
           "rest": {
+            "stamina": 0.5,
             "personality": 0.1
           }
         }
