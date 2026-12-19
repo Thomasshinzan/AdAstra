@@ -244,7 +244,7 @@
     {
       "id": "resort",
       "label": "保養所",
-      "cost": 8800000,
+      "cost": 5280000,
       "desc": "休暇の費用 -50% / 性格上昇 +10%",
       "effects": {
         "costReduction": {
@@ -260,7 +260,7 @@
     {
       "id": "estheticSalon",
       "label": "エステサロン",
-      "cost": 13200000,
+      "cost": 7920000,
       "desc": "エステの費用 -50% / 容姿上昇 +10%",
       "effects": {
         "costReduction": {
@@ -276,7 +276,7 @@
     {
       "id": "hotel",
       "label": "ホテル",
-      "cost": 13200000,
+      "cost": 7920000,
       "desc": "旅行の費用 -50% / 体力上昇 +10%",
       "effects": {
         "costReduction": {
@@ -292,7 +292,7 @@
     {
       "id": "privateTutor",
       "label": "専属個人教師",
-      "cost": 13200000,
+      "cost": 7920000,
       "desc": "学習の費用 -50% / 知性上昇 +10%",
       "effects": {
         "costReduction": {
@@ -308,7 +308,7 @@
     {
       "id": "danceStudio",
       "label": "ダンス・スタジオ",
-      "cost": 16500000,
+      "cost": 9900000,
       "desc": "レッスンの費用 -50% / ダンス上昇 +10%",
       "effects": {
         "costReduction": {
@@ -324,7 +324,7 @@
     {
       "id": "streamStudio",
       "label": "配信スタジオ",
-      "cost": 16500000,
+      "cost": 9900000,
       "desc": "ネット配信の収入 +10%",
       "effects": {
         "workIncomeBonus": {
@@ -335,7 +335,7 @@
     {
       "id": "radioWriter",
       "label": "専属放送作家",
-      "cost": 16500000,
+      "cost": 9900000,
       "desc": "ラジオ番組の知性上昇 +10%",
       "effects": {
         "statGainBonus": {
@@ -348,7 +348,7 @@
     {
       "id": "photographer",
       "label": "専属カメラマン",
-      "cost": 22000000,
+      "cost": 13200000,
       "desc": "雑誌モデル・写真集撮影の名声値上昇 +10%",
       "effects": {
         "statGainBonus": {
@@ -364,7 +364,7 @@
     {
       "id": "theater",
       "label": "劇場",
-      "cost": 33000000,
+      "cost": 19800000,
       "desc": "舞台・ミュージカルの名声値上昇 +10%",
       "effects": {
         "statGainBonus": {
@@ -380,7 +380,7 @@
     {
       "id": "vocationalSchool",
       "label": "専門学校",
-      "cost": 44000000,
+      "cost": 26400000,
       "desc": "面接時の全ステータス +5%",
       "effects": {
         "auditionStatBonus": 0.05
@@ -389,7 +389,7 @@
     {
       "id": "goodsDept",
       "label": "グッズ企画・販売部門",
-      "cost": 66000000,
+      "cost": 39600000,
       "desc": "ファッションショー・映画・全国ツアー・音楽フェス・紅白・舞台・ミュージカルの収入 +10%",
       "effects": {
         "workIncomeBonus": {
@@ -406,7 +406,7 @@
     {
       "id": "salesDept",
       "label": "営業部門",
-      "cost": 110000000,
+      "cost": 66000000,
       "desc": "すべての仕事の収入 +10%",
       "effects": {
         "allWorkIncomeBonus": 0.1
