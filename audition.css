@@ -1,0 +1,278 @@
+/* 面接会場：空席＆待機ステージ */
+.audition-stage-box {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 24px;
+}
+
+.empty-room-visual,
+.waiting-visual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.chair-icon {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  background: var(--bg);
+  border: 2px dashed var(--border);
+  border-radius: 999px;
+  padding: 18px 26px;
+  margin-bottom: 6px;
+}
+
+.empty-room-visual h3,
+.waiting-visual h3 {
+  font-size: 1.08rem;
+}
+
+.empty-room-visual p,
+.wait-sub {
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.pulse-ring {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: #fde8f1;
+  border: 3px solid var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
+.wait-seconds {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.wait-bar-bg {
+  width: 100%;
+  max-width: 260px;
+  height: 10px;
+  background: var(--secondary);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.wait-bar-fill {
+  width: 0%;
+  height: 100%;
+  background: var(--primary);
+  transition: width 0.1s linear;
+}
+
+.btn-large {
+  width: 100%;
+  max-width: 260px;
+  min-height: 54px;
+  font-size: 1.02rem;
+}
+
+/* 面接会場カード */
+.candidate-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 14px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1;
+  min-height: 0;
+}
+
+.card-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.meta-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stamina-pill {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #15803d;
+  background: #dcfce7;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.entry-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.age {
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.name-display {
+  text-align: center;
+  padding: 10px 0 12px;
+  border-bottom: 1px dashed var(--border);
+}
+
+.kanji-name {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.25;
+  user-select: text;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 9px 12px;
+  padding: 12px 10px;
+  background: var(--bg);
+  border-radius: 10px;
+}
+
+.stat-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.stat-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.76rem;
+}
+
+.stat-label {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.stat-val {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-rank {
+  display: inline-block;
+  min-width: 1.6em;
+  text-align: center;
+  margin-left: 3px;
+  font-size: 0.72rem;
+}
+
+.rank-Splus { color: #b45309; }
+.rank-S { color: #d97706; }
+.rank-Aplus { color: #be185d; }
+.rank-A { color: #e84a8a; }
+.rank-Bplus { color: #1d4ed8; }
+.rank-B { color: #2563eb; }
+.rank-Cplus { color: #15803d; }
+.rank-C { color: #16a34a; }
+.rank-D { color: #6b7280; }
+
+.stat-bar-bg {
+  width: 100%;
+  height: 6px;
+  background: #dfe4ee;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.stat-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.phase-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.error-msg {
+  font-size: 0.74rem;
+  color: #d1242f;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* 条件提示ボックス */
+.offer-box {
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.offer-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--gold-dark);
+  text-align: center;
+}
+
+.offer-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.offer-item {
+  background: #ffffff;
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.offer-item span {
+  font-size: 0.7rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.offer-item strong {
+  font-size: 0.96rem;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.card-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 10px;
+}

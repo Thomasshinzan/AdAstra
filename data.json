@@ -1,0 +1,721 @@
+{
+  "gameConfig": {
+    "initialFunds": 10000000,
+    "initialLevel": 1,
+    "waitDurationMs": 5000,
+    "baseCapacity": 5,
+    "capacityPerLevel": 2,
+    "upgradeBaseCost": 5500000,
+    "baseSigningFee": 50000,
+    "signingFeePerStat": 500,
+    "baseSalary": 30000,
+    "salaryPerStat": 250,
+    "salaryPerFame": 200,
+    "salaryPerActionLevel": 3000,
+    "maxStat": 200,
+    "maxStamina": 100,
+    "autoRestThreshold": 10,
+    "expPerWork": 35,
+    "expPerLevel": 100,
+    "requestRewardMultiplier": 2.0,
+    "actionLvBonusRate": 0.35,
+    "salaryIntervalTurns": 4,
+    "turnsPerMonth": 4,
+    "turnsPerYear": 48,
+    "awardIntervalTurns": 60,
+    "maxOffersPerIdol": 4,
+    "offerMinExpireTurns": 2,
+    "offerMaxExpireTurns": 4,
+    "newOfferChance": 0.78,
+    "collapseFamePenalty": 8,
+    "collapsePenaltyFee": 60000,
+    "randomEventChance": 0.05
+  },
+  "magnitudeRanges": {
+    "1": [1, 3],
+    "2": [4, 7],
+    "3": [8, 12]
+  },
+  "staminaDrainRanges": {
+    "1": [0, 1],
+    "2": [1, 2],
+    "3": [2, 3]
+  },
+  "moneyRanges": {
+    "1": [70000, 110000],
+    "2": [140000, 220000],
+    "3": [280000, 420000]
+  },
+  "awards": [
+    {
+      "id": "grandPrix",
+      "label": "アイドル大賞",
+      "prize": 3000000,
+      "fameBonus": 50,
+      "type": "grand"
+    },
+    {
+      "id": "music",
+      "label": "音楽賞",
+      "prize": 800000,
+      "fameBonus": 20,
+      "type": "statWork",
+      "stats": ["vocal", "dance"],
+      "actions": ["musical", "backDancer", "musicShow", "musicFest", "live", "nationalTour", "kohaku"]
+    },
+    {
+      "id": "acting",
+      "label": "演技賞",
+      "prize": 800000,
+      "fameBonus": 20,
+      "type": "statWork",
+      "stats": ["acting"],
+      "actions": ["stage", "reenactment", "voiceActor", "drama", "movie"]
+    },
+    {
+      "id": "gravure",
+      "label": "グラビア賞",
+      "prize": 600000,
+      "fameBonus": 15,
+      "type": "statWork",
+      "stats": ["looks"],
+      "actions": ["magModel", "webAd", "fashionShow", "photoBook", "cm"]
+    },
+    {
+      "id": "variety",
+      "label": "バラエティ賞",
+      "prize": 600000,
+      "fameBonus": 15,
+      "type": "statWork",
+      "stats": ["personality", "intelligence"],
+      "actions": ["localPromo", "netStream", "radio", "streetEvent", "variety"]
+    }
+  ],
+  "graduationCareers": {
+    "looks": "トップモデルに転向",
+    "personality": "人気タレントに転向",
+    "intelligence": "キャスター・文化人に転向",
+    "vocal": "ソロアーティストとして独立",
+    "dance": "振付師・ダンサーに転向",
+    "acting": "女優に転向"
+  },
+    "randomEvents": [
+    {
+      "id": "buzz",
+      "type": "positive",
+      "label": "バズ",
+      "desc": "SNSで話題になった！",
+      "effects": { "fame": 10 }
+    },
+    {
+      "id": "greatInterview",
+      "type": "positive",
+      "label": "神回インタビュー",
+      "desc": "雑誌やWeb記事の取材が大好評だった！",
+      "effects": { "randomStat": 5, "fame": 5 }
+    },
+    {
+      "id": "sponsorBonus",
+      "type": "positive",
+      "label": "スポンサーの気まぐれ",
+      "desc": "企業社長から差し入れと特別賞与が届いた！",
+      "effects": { "funds": 500000 }
+    },
+    {
+      "id": "awakening",
+      "type": "positive",
+      "label": "覚醒のひらめき",
+      "desc": "コンディションが絶好調になった！",
+      "effects": { "stamina": 30, "randomStat": 8 }
+    },
+    {
+      "id": "suddenIllness",
+      "type": "negative",
+      "label": "急病",
+      "desc": "病気で入院することになった……。",
+      "effects": { "setStamina": 0 }
+    },
+    {
+      "id": "flame",
+      "type": "negative",
+      "label": "炎上・失言",
+      "desc": "SNSや生配信での発言が物議を醸した……。",
+      "effects": { "fame": -10 }
+    },
+    {
+      "id": "scandal",
+      "type": "negative",
+      "label": "スキャンダル報道",
+      "desc": "週刊誌に追われ、対応費用とイメージ低下が発生……。",
+      "effects": { "funds": -300000, "fame": -5 }
+    },
+    {
+      "id": "slump",
+      "type": "negative",
+      "label": "スランプ",
+      "desc": "プレッシャーで思うように実力が出せない……。",
+      "effects": { "randomStat": -5, "stamina": -15 }
+    }
+  ],
+  "facilities": [
+    {
+      "id": "resort",
+      "label": "保養所",
+      "cost": 8800000,
+      "desc": "休暇の費用 -50% / 性格上昇 +10%",
+      "effects": {
+        "costReduction": { "rest": 0.5 },
+        "statGainBonus": { "rest": { "personality": 0.1 } }
+      }
+    },
+    {
+      "id": "estheticSalon",
+      "label": "エステサロン",
+      "cost": 13200000,
+      "desc": "エステの費用 -50% / 容姿上昇 +10%",
+      "effects": {
+        "costReduction": { "esthetic": 0.5 },
+        "statGainBonus": { "esthetic": { "looks": 0.1 } }
+      }
+    },
+    {
+      "id": "hotel",
+      "label": "ホテル",
+      "cost": 13200000,
+      "desc": "旅行の費用 -50% / 体力上昇 +10%",
+      "effects": {
+        "costReduction": { "travel": 0.5 },
+        "statGainBonus": { "travel": { "stamina": 0.1 } }
+      }
+    },
+    {
+      "id": "privateTutor",
+      "label": "専属個人教師",
+      "cost": 13200000,
+      "desc": "学習の費用 -50% / 知性上昇 +10%",
+      "effects": {
+        "costReduction": { "study": 0.5 },
+        "statGainBonus": { "study": { "intelligence": 0.1 } }
+      }
+    },
+    {
+      "id": "danceStudio",
+      "label": "ダンス・スタジオ",
+      "cost": 16500000,
+      "desc": "レッスンの費用 -50% / ダンス上昇 +10%",
+      "effects": {
+        "costReduction": { "lesson": 0.5 },
+        "statGainBonus": { "lesson": { "dance": 0.1 } }
+      }
+    },
+    {
+      "id": "streamStudio",
+      "label": "配信スタジオ",
+      "cost": 16500000,
+      "desc": "ネット配信の収入 +10%",
+      "effects": {
+        "workIncomeBonus": { "netStream": 0.1 }
+      }
+    },
+    {
+      "id": "radioWriter",
+      "label": "専属放送作家",
+      "cost": 16500000,
+      "desc": "ラジオ番組の知性上昇 +10%",
+      "effects": {
+        "statGainBonus": { "radio": { "intelligence": 0.1 } }
+      }
+    },
+    {
+      "id": "photographer",
+      "label": "専属カメラマン",
+      "cost": 22000000,
+      "desc": "雑誌モデル・写真集撮影の名声値上昇 +10%",
+      "effects": {
+        "statGainBonus": {
+          "magModel": { "fame": 0.1 },
+          "photoBook": { "fame": 0.1 }
+        }
+      }
+    },
+    {
+      "id": "theater",
+      "label": "劇場",
+      "cost": 33000000,
+      "desc": "舞台・ミュージカルの名声値上昇 +10%",
+      "effects": {
+        "statGainBonus": {
+          "stage": { "fame": 0.1 },
+          "musical": { "fame": 0.1 }
+        }
+      }
+    },
+    {
+      "id": "vocationalSchool",
+      "label": "専門学校",
+      "cost": 44000000,
+      "desc": "面接時の全ステータス +5%",
+      "effects": {
+        "auditionStatBonus": 0.05
+      }
+    },
+    {
+      "id": "goodsDept",
+      "label": "グッズ企画・販売部門",
+      "cost": 66000000,
+      "desc": "ファッションショー・映画・全国ツアー・音楽フェス・紅白・舞台・ミュージカルの収入 +10%",
+      "effects": {
+        "workIncomeBonus": {
+          "fashionShow": 0.1,
+          "movie": 0.1,
+          "nationalTour": 0.1,
+          "musicFest": 0.1,
+          "kohaku": 0.1,
+          "stage": 0.1,
+          "musical": 0.1
+        }
+      }
+    },
+    {
+      "id": "salesDept",
+      "label": "営業部門",
+      "cost": 110000000,
+      "desc": "すべての仕事の収入 +10%",
+      "effects": {
+        "allWorkIncomeBonus": 0.1
+      }
+    }
+  ],
+  "actions": [
+    {
+      "id": "rest",
+      "label": "休暇",
+      "category": "proposal",
+      "requiredFame": 0,
+      "earnsMoney": false,
+      "funds": -1,
+      "minMonths": 1,
+      "maxMonths": 1,
+      "baseWeight": 14,
+      "lowStaminaBoost": 45,
+      "statWeights": { "personality": 0.2 },
+      "effects": { "personality": 2, "intelligence": -1, "stamina": 2, "fame": -1 },
+      "desc": "体力++ / 性格++ / 知性- / 名声-"
+    },
+    {
+      "id": "esthetic",
+      "label": "エステ",
+      "category": "proposal",
+      "requiredFame": 0,
+      "earnsMoney": false,
+      "funds": -2,
+      "minMonths": 1,
+      "maxMonths": 2,
+      "baseWeight": 14,
+      "statWeights": { "looks": 0.45, "personality": 0.15 },
+      "effects": { "looks": 2, "intelligence": -1, "stamina": 1 },
+      "desc": "容姿++ / 体力+ / 知性-"
+    },
+    {
+      "id": "travel",
+      "label": "旅行",
+      "category": "proposal",
+      "requiredFame": 0,
+      "earnsMoney": false,
+      "funds": -2,
+      "minMonths": 1,
+      "maxMonths": 1,
+      "baseWeight": 12,
+      "lowStaminaBoost": 18,
+      "statWeights": { "personality": 0.35, "intelligence": 0.2 },
+      "effects": { "personality": 1, "intelligence": 1, "stamina": 1, "fame": -1 },
+      "desc": "性格+ / 知性+ / 体力+ / 名声-"
+    },
+    {
+      "id": "study",
+      "label": "学習",
+      "category": "proposal",
+      "requiredFame": 0,
+      "earnsMoney": false,
+      "funds": -1,
+      "minMonths": 1,
+      "maxMonths": 2,
+      "baseWeight": 14,
+      "statWeights": { "intelligence": 0.5 },
+      "effects": { "looks": -1, "intelligence": 2, "stamina": 1 },
+      "desc": "知性++ / 体力+ / 容姿-"
+    },
+    {
+      "id": "lesson",
+      "label": "レッスン",
+      "category": "proposal",
+      "requiredFame": 0,
+      "earnsMoney": false,
+      "funds": -2,
+      "minMonths": 1,
+      "maxMonths": 2,
+      "baseWeight": 16,
+      "statWeights": { "vocal": 0.25, "dance": 0.25, "acting": 0.25 },
+      "effects": { "vocal": 1, "dance": 1, "acting": 1, "stamina": -2 },
+      "desc": "歌唱+ / ダンス+ / 演技+ / 体力--"
+    },
+    {
+      "id": "stage",
+      "label": "舞台",
+      "category": "request",
+      "requiredFame": 0,
+      "earnsMoney": true,
+      "funds": 1,
+      "minMonths": 1,
+      "maxMonths": 2,
+      "baseWeight": 14,
+      "statWeights": { "acting": 0.45, "vocal": 0.15 },
+      "effects": { "acting": 2, "stamina": -2, "fame": 1 },
+      "desc": "演技++ / 名声+ / 体力--"
+    },
+    {
+      "id": "musical",
+      "label": "ミュージカル",
+      "category": "request",
+      "requiredFame": 0,
+      "earnsMoney": true,
+      "funds": 1,
+      "minMonths": 1,
+      "maxMonths": 2,
+      "baseWeight": 13,
+      "statWeights": { "vocal": 0.35, "dance": 0.25, "acting": 0.2 },
+      "effects": { "vocal": 2, "dance": 1, "acting": 1, "stamina": -2, "fame": 1 },
+      "desc": "歌唱++ / ダンス+ / 演技+ / 名声+ / 体力--"
+    },
+    {
+      "id": "localPromo",
+      "label": "地方営業",
+      "category": "request",
+      "requiredFame": 0,
+      "earnsMoney": true,
+      "funds": 1,
+      "minMonths": 1,
+      "maxMonths": 1,
+      "baseWeight": 15,
+      "statWeights": { "personality": 0.4, "dance": 0.15 },
+      "effects": { "personality": 1, "stamina": -1, "fame": -1 },
+      "desc": "性格+ / 体力- / 名声-"
+    },
+    {
+      "id": "netStream",
+      "label": "ネット配信",
+      "category": "request",
+      "requiredFame": 0,
+      "earnsMoney": true,
+      "funds": 1,
+      "minMonths": 1,
+      "maxMonths": 1,
+      "baseWeight": 16,
+      "statWeights": { "intelligence": 0.35, "personality": 0.35 },
+      "effects": { "personality": 1, "fame": 1, "stamina": -1 },
+      "desc": "性格+ / 名声+ / 体力-"
+    },
+    {
+      "id": "magModel",
+      "label": "雑誌モデル",
+      "category": "request",
+      "requiredFame": 0,
+      "earnsMoney": true,
+      "funds": 1,
+      "minMonths": 1,
+      "maxMonths": 1,
+      "baseWeight": 15,
+      "statWeights": { "looks": 0.5 },
+      "effects": { "looks": 1, "fame": 1, "stamina": -1 },
+      "desc": "容姿+ / 名声+ / 体力-"
+    },
+    {
+      "id": "radio",
+      "label": "ラジオ番組",
+      "category": "request",
+      "requiredFame": 0,
+      "earnsMoney": true,
+      "funds": 1,
+      "minMonths": 1,
+      "maxMonths": 2,
+      "baseWeight": 15,
+      "statWeights": { "intelligence": 0.4, "personality": 0.3 },
+      "effects": { "intelligence": 1, "fame": 1, "stamina": -1 },
+      "desc": "知性+ / 名声+ / 体力-"
+    },
+    {
+      "id": "backDancer",
+      "label": "バックダンサー",
+      "category": "request",
+      "requiredFame": 0,
+      "earnsMoney": true,
+      "funds": 1,
+      "minMonths": 1,
+      "maxMonths": 1,
+      "baseWeight": 14,
+      "statWeights": { "dance": 0.55 },
+      "effects": { "dance": 2, "stamina": -2 },
+      "desc": "ダンス++ / 体力--"
+    },
+    {
+      "id": "reenactment",
+      "label": "再現VTR",
+      "category": "request",
+      "requiredFame": 0,
+      "earnsMoney": true,
+      "funds": 1,
+      "minMonths": 1,
+      "maxMonths": 1,
+      "baseWeight": 14,
+      "statWeights": { "acting": 0.5 },
+      "effects": { "acting": 1, "stamina": -1 },
+      "desc": "演技+ / 体力-"
+    },
+    {
+      "id": "streetEvent",
+      "label": "商店街イベント",
+      "category": "request",
+      "requiredFame": 0,
+      "earnsMoney": true,
+      "funds": 1,
+      "minMonths": 1,
+      "maxMonths": 1,
+      "baseWeight": 15,
+      "statWeights": { "personality": 0.35, "vocal": 0.25 },
+      "effects": { "personality": 1, "vocal": 1, "stamina": -1 },
+      "desc": "性格+ / 歌唱+ / 体力-"
+    },
+    {
+      "id": "variety",
+      "label": "バラエティ",
+      "category": "request",
+      "requiredFame": 10,
+      "earnsMoney": true,
+      "funds": 1,
+      "minMonths": 1,
+      "maxMonths": 2,
+      "baseWeight": 15,
+      "statWeights": { "personality": 0.35, "intelligence": 0.35 },
+      "effects": { "personality": 1, "intelligence": 1, "stamina": -1, "fame": 1 },
+      "desc": "[名声10] 性格+ / 知性+ / 名声+ / 体力-"
+    },
+    {
+      "id": "webAd",
+      "label": "Web広告",
+      "category": "request",
+      "requiredFame": 10,
+      "earnsMoney": true,
+      "funds": 1,
+      "minMonths": 1,
+      "maxMonths": 2,
+      "baseWeight": 14,
+      "statWeights": { "looks": 0.35, "intelligence": 0.25 },
+      "effects": { "looks": 1, "fame": 1, "stamina": -1 },
+      "desc": "[名声10] 容姿+ / 名声+ / 体力-"
+    },
+    {
+      "id": "musicShow",
+      "label": "歌番組出演",
+      "category": "request",
+      "requiredFame": 20,
+      "earnsMoney": true,
+      "funds": 1,
+      "minMonths": 1,
+      "maxMonths": 1,
+      "baseWeight": 14,
+      "statWeights": { "vocal": 0.45, "dance": 0.25 },
+      "effects": { "vocal": 1, "fame": 2, "stamina": -1 },
+      "desc": "[名声20] 歌唱+ / 名声++ / 体力-"
+    },
+    {
+      "id": "voiceActor",
+      "label": "声優（モブ・ゲスト）",
+      "category": "request",
+      "requiredFame": 20,
+      "earnsMoney": true,
+      "funds": 1,
+      "minMonths": 1,
+      "maxMonths": 2,
+      "baseWeight": 14,
+      "statWeights": { "acting": 0.4, "vocal": 0.3 },
+      "effects": { "acting": 1, "intelligence": 1, "stamina": -1 },
+      "desc": "[名声20] 演技+ / 知性+ / 体力-"
+    },
+    {
+      "id": "fashionShow",
+      "label": "ファッションショー",
+      "category": "request",
+      "requiredFame": 30,
+      "earnsMoney": true,
+      "funds": 1,
+      "minMonths": 1,
+      "maxMonths": 1,
+      "baseWeight": 13,
+      "statWeights": { "looks": 0.5, "dance": 0.25 },
+      "effects": { "looks": 2, "fame": 1, "stamina": -1 },
+      "desc": "[名声30] 容姿++ / 名声+ / 体力-"
+    },
+    {
+      "id": "drama",
+      "label": "ドラマ出演",
+      "category": "request",
+      "requiredFame": 50,
+      "earnsMoney": true,
+      "funds": 1,
+      "minMonths": 2,
+      "maxMonths": 3,
+      "baseWeight": 14,
+      "statWeights": { "acting": 0.45, "looks": 0.25 },
+      "effects": { "acting": 1, "stamina": -1, "fame": 2 },
+      "desc": "[名声50] 演技+ / 名声++ / 体力-"
+    },
+    {
+      "id": "photoBook",
+      "label": "写真集撮影",
+      "category": "request",
+      "requiredFame": 70,
+      "earnsMoney": true,
+      "funds": 2,
+      "minMonths": 1,
+      "maxMonths": 2,
+      "baseWeight": 13,
+      "statWeights": { "looks": 0.5, "personality": 0.2 },
+      "effects": { "looks": 1, "fame": 2, "stamina": -1 },
+      "desc": "[名声70] 容姿+ / 名声++ / 体力-"
+    },
+    {
+      "id": "movie",
+      "label": "映画出演",
+      "category": "request",
+      "requiredFame": 100,
+      "earnsMoney": true,
+      "funds": 2,
+      "minMonths": 2,
+      "maxMonths": 3,
+      "baseWeight": 13,
+      "statWeights": { "acting": 0.5, "looks": 0.2 },
+      "effects": { "acting": 2, "stamina": -2, "fame": 2 },
+      "desc": "[名声100] 演技++ / 名声++ / 体力--"
+    },
+    {
+      "id": "musicFest",
+      "label": "音楽フェス",
+      "category": "request",
+      "requiredFame": 150,
+      "earnsMoney": true,
+      "funds": 2,
+      "minMonths": 1,
+      "maxMonths": 1,
+      "baseWeight": 12,
+      "statWeights": { "vocal": 0.4, "dance": 0.4 },
+      "effects": { "vocal": 1, "dance": 1, "fame": 2, "stamina": -2 },
+      "desc": "[名声150] 歌唱+ / ダンス+ / 名声++ / 体力--"
+    },
+    {
+      "id": "live",
+      "label": "ライブ",
+      "category": "request",
+      "requiredFame": 200,
+      "earnsMoney": true,
+      "funds": 2,
+      "minMonths": 1,
+      "maxMonths": 2,
+      "baseWeight": 13,
+      "statWeights": { "vocal": 0.45, "dance": 0.35 },
+      "effects": { "vocal": 2, "dance": 1, "stamina": -2, "fame": 2 },
+      "desc": "[名声200] 歌唱++ / ダンス+ / 名声++ / 体力--"
+    },
+    {
+      "id": "nationalTour",
+      "label": "全国ツアー",
+      "category": "request",
+      "requiredFame": 300,
+      "earnsMoney": true,
+      "funds": 3,
+      "minMonths": 2,
+      "maxMonths": 3,
+      "baseWeight": 11,
+      "statWeights": { "vocal": 0.35, "dance": 0.35, "personality": 0.2 },
+      "effects": { "vocal": 1, "dance": 1, "fame": 3, "stamina": -2 },
+      "desc": "[名声300] 歌唱+ / ダンス+ / 名声+++ / 体力--"
+    },
+    {
+      "id": "cm",
+      "label": "CM",
+      "category": "request",
+      "requiredFame": 500,
+      "earnsMoney": true,
+      "funds": 2,
+      "minMonths": 2,
+      "maxMonths": 3,
+      "baseWeight": 12,
+      "statWeights": { "looks": 0.5, "personality": 0.2 },
+      "effects": { "looks": 1, "stamina": -1, "fame": 1 },
+      "desc": "[名声500] 容姿+ / 名声+ / 体力-"
+    },
+    {
+      "id": "kohaku",
+      "label": "紅白歌合戦",
+      "category": "request",
+      "requiredFame": 1000,
+      "earnsMoney": true,
+      "funds": 3,
+      "minMonths": 1,
+      "maxMonths": 1,
+      "baseWeight": 10,
+      "statWeights": { "vocal": 0.25, "looks": 0.2, "acting": 0.2, "personality": 0.2 },
+      "effects": { "vocal": 2, "personality": 1, "fame": 3, "stamina": -2 },
+      "desc": "[名声1000] 歌唱++ / 性格+ / 名声+++ / 体力--"
+    }
+  ],
+  "surnamesTop100": [
+    "佐藤", "鈴木", "高橋", "田中", "伊藤", "渡辺", "山本", "中村", "小林", "加藤",
+    "吉田", "山田", "佐々木", "山口", "松本", "井上", "木村", "林", "斎藤", "清水",
+    "山崎", "森", "池田", "橋本", "阿部", "石川", "山下", "中島", "石井", "小川",
+    "前田", "岡田", "長谷川", "藤田", "後藤", "近藤", "村上", "遠藤", "青木", "坂本",
+    "斉藤", "福田", "太田", "西村", "藤井", "金子", "岡本", "藤原", "中野", "三浦",
+    "原田", "中川", "松田", "竹内", "小野", "田村", "中山", "和田", "石田", "森田",
+    "上田", "原", "内田", "柴田", "酒井", "宮崎", "横山", "高木", "安藤", "宮本",
+    "大野", "小島", "谷口", "今井", "工藤", "高田", "増田", "丸山", "杉山", "村田",
+    "大塚", "新井", "小山", "平野", "藤本", "河野", "上野", "野口", "武田", "松井",
+    "千葉", "岩崎", "菅原", "木下", "久保", "佐野", "野村", "松尾", "市川", "菊地"
+  ],
+  "kanji2": [
+    "陽葵", "芽依", "結菜", "琴葉", "結月", "陽菜", "結愛", "莉子", "彩葉", "咲茉",
+    "紗菜", "凪咲", "紬希", "美桜", "咲良", "心陽", "芽生", "心春", "紗奈", "茉白",
+    "乃愛", "紬葵", "柚葉", "結衣", "愛茉", "絃葉", "心晴", "凪紗", "咲那", "美月",
+    "柚乃", "琴音", "一華", "心結", "風花", "莉愛", "陽咲", "朱莉", "莉緒", "光莉",
+    "杏奈", "六花", "花音", "陽彩", "依茉", "莉央", "結葵", "百花", "詩葉", "依采",
+    "咲凪", "茉莉", "愛菜", "永茉", "咲奈", "一花", "彩羽", "柚希", "結乃", "実桜",
+    "美結", "桜都", "明莉", "紗良", "和花", "凪沙", "涼葉", "音羽", "詩乃", "芽郁",
+    "悠乃", "望愛"
+  ],
+  "kanji1": [
+    "凛", "翠", "紬", "葵", "杏", "澪", "凪", "詩", "蘭", "楓",
+    "凜", "花", "結", "雫", "藍", "菫", "碧", "鈴", "絃", "椿",
+    "華", "晴"
+  ],
+  "hiragana": [
+    "さくら", "ひなた", "すず", "ひかり"
+  ],
+  "statDefs": [
+    { "key": "looks", "label": "容姿", "color": "#ec4899" },
+    { "key": "personality", "label": "性格", "color": "#f59e0b" },
+    { "key": "intelligence", "label": "知性", "color": "#0ea5e9" },
+    { "key": "vocal", "label": "歌唱", "color": "#8b5cf6" },
+    { "key": "dance", "label": "ダンス", "color": "#10b981" },
+    { "key": "acting", "label": "演技", "color": "#ef4444" }
+  ],
+  "staminaRange": {
+    "min": 70,
+    "max": 100
+  },
+  "statRange": {
+    "min": 15,
+    "max": 100
+  },
+  "ageRange": {
+    "min": 13,
+    "max": 20
+  }
+}

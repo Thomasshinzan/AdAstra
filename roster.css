@@ -1,0 +1,426 @@
+/* 所属アイドル管理画面 */
+.roster-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.roster-list {
+  list-style: none;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 2px;
+}
+
+.roster-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.roster-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.roster-name-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.roster-name {
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.roster-age {
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.roster-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.fame-badge {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #7c3aed;
+  background: #ede9fe;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.salary-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--gold-dark);
+  background: #fef3c7;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.sales-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #0369a1;
+  background: #e0f2fe;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.btn-release {
+  min-height: 32px;
+  padding: 0 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.74rem;
+  color: var(--muted);
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  flex-shrink: 0;
+}
+
+/* 体力バー */
+.stamina-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stamina-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.stamina-bar-bg {
+  flex: 1;
+  height: 8px;
+  background: #e5e7eb;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.stamina-bar-fill {
+  height: 100%;
+  background: #22c55e;
+  border-radius: 999px;
+  transition: width 0.2s;
+}
+
+.stamina-bar-fill.low {
+  background: #ef4444;
+}
+
+.stamina-num {
+  font-size: 0.76rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  min-width: 52px;
+  text-align: right;
+}
+
+/* 現在のスケジュール表示（閲覧専用） */
+.schedule-status-box {
+  width: 100%;
+  padding: 7px 10px;
+  background: #fdf2f8;
+  border: 1px solid #fbcfe8;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.schedule-status-box.is-locked {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.schedule-status-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--primary-dark);
+}
+
+.schedule-status-box.is-locked .schedule-status-title {
+  color: #334155;
+}
+
+.schedule-status-desc {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.roster-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.mini-stat {
+  background: var(--bg);
+  border-radius: 6px;
+  padding: 4px 6px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+}
+
+.mini-stat span {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.mini-stat strong {
+  font-weight: 800;
+}
+
+.empty-state {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.86rem;
+  padding: 36px 16px;
+}
+
+/* オファー受信箱ダイアログ（モーダル） */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 100;
+  padding: 12px;
+}
+
+.modal-sheet {
+  width: 100%;
+  max-width: 460px;
+  max-height: 84dvh;
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.modal-sub {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.modal-header h3 {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.modal-close-btn {
+  min-width: 38px;
+  min-height: 38px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.modal-notice {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #b45309;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+  padding: 6px 10px;
+  flex-shrink: 0;
+}
+
+.modal-action-list {
+  list-style: none;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 2px;
+}
+
+.offer-card-item {
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.offer-card-item.is-request {
+  border-left: 4px solid #2563eb;
+}
+
+.offer-card-item.is-proposal {
+  border-left: 4px solid #e84a8a;
+}
+
+.offer-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.offer-tag-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.offer-type-pill {
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+
+.offer-type-pill.request {
+  color: #1d4ed8;
+  background: #dbeafe;
+}
+
+.offer-type-pill.proposal {
+  color: #be185d;
+  background: #fce7f3;
+}
+
+.offer-title-text {
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.offer-expire-text {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #dc2626;
+}
+
+.offer-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.offer-duration {
+  color: var(--text);
+}
+
+.offer-money.gain {
+  color: #15803d;
+}
+
+.offer-money.cost {
+  color: #b91c1c;
+}
+
+.offer-desc-text {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.offer-card-btns {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 8px;
+}
+
+.offer-card-btns .btn {
+  min-height: 38px;
+  font-size: 0.8rem;
+}
+
+.modal-empty-offer {
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--muted);
+  padding: 28px 12px;
+  line-height: 1.6;
+}
+.hall-awards-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+
+.hall-awards-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--muted);
+  margin-right: 2px;
+}
+
+.hall-awards-none {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.award-mini-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #1d4ed8;
+  background: #dbeafe;
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+
+.award-mini-badge.is-grand {
+  color: var(--gold-dark);
+  background: #fef3c7;
+  border: 1px solid #fcd34d;
+  font-weight: 800;
+}

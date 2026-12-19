@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>アド・アストラ</title>
+  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./home.css" />
+  <link rel="stylesheet" href="./audition.css" />
+  <link rel="stylesheet" href="./roster.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- 1. スタート画面（ホーム） -->
+    <main id="screenHome" class="screen">
+      <section class="home-hero">
+        <h1 class="home-title">アド・アストラ</h1>
+        <div class="hero-stats">
+          <div class="hero-stat-pill">
+            <span class="status-label">TURN</span>
+            <strong id="headerTurn" class="status-value">1</strong>
+          </div>
+          <div class="hero-stat-pill">
+            <span class="status-label">PROD. LV</span>
+            <strong id="headerLevel" class="status-value">1</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="home-funds-bar">
+        <div class="home-funds-info">
+          <span class="office-stat-label">現在の資金額</span>
+          <strong id="homeFunds" class="funds-text">10,000,000G</strong>
+        </div>
+        <button type="button" id="goOfficeBtn" class="btn btn-office">
+          事務所
+        </button>
+      </section>
+
+      <p id="homeMsg" class="info-msg" hidden></p>
+
+      <!-- 中央：所属アイドル一覧エリア（最大表示） -->
+      <section class="home-idol-panel">
+        <ul id="homeIdolStatusList" class="home-idol-list"></ul>
+      </section>
+
+      <footer class="home-footer">
+        <button type="button" id="endTurnBtn" class="btn btn-turn">
+          ターン終了（次のターンへ）
+        </button>
+      </footer>
+    </main>
+
+    <!-- 2. 事務所画面（メニュー・レベルアップ・リセット） -->
+    <main id="screenOffice" class="screen" hidden>
+      <div class="sub-header">
+        <button type="button" class="btn-back" data-nav="home">← ホームへ</button>
+        <div class="sub-title">
+          <h2>事務所</h2>
+        </div>
+        <span id="officeCapBadge" class="cost-badge">0 / 5名</span>
+      </div>
+
+      <section class="office-summary-card">
+        <div class="office-row">
+          <div class="office-stat-mini">
+            <span class="office-stat-label">現在の資金</span>
+            <strong id="officeFunds" class="office-stat-value funds-text-sm">10,000,000G</strong>
+          </div>
+          <div class="office-stat-mini">
+            <span class="office-stat-label">プロダクションLv</span>
+            <strong id="officeLevel" class="office-stat-value">Lv.1</strong>
+          </div>
+        </div>
+        <div class="office-divider"></div>
+        <div class="office-stat-mini">
+          <span class="office-stat-label">所属アイドル / 上限</span>
+          <strong id="officeMemberCount" class="office-stat-value">0 / 5名</strong>
+        </div>
+        <button type="button" id="upgradeProdBtn" class="btn btn-gold">
+          事務所レベルアップ（5,500,000G）
+        </button>
+        <p id="officeMsg" class="info-msg" hidden></p>
+      </section>
+
+      <nav class="office-menu-nav" aria-label="事務所メニュー">
+        <button type="button" id="goAuditionBtn" class="menu-card-btn primary-menu">
+          <div class="menu-text">
+            <strong>面接会場</strong>
+            <span>候補者を呼び出して審査・契約</span>
+          </div>
+          <span class="menu-arrow">→</span>
+        </button>
+
+        <button type="button" id="goRosterBtn" class="menu-card-btn secondary-menu">
+          <div class="menu-text">
+            <strong>所属アイドル管理</strong>
+            <span>能力値・名声・月給・契約解除の確認</span>
+          </div>
+          <span class="menu-arrow">→</span>
+        </button>
+
+        <button type="button" id="goHallBtn" class="menu-card-btn secondary-menu">
+          <div class="menu-text">
+            <strong>アイドル名鑑</strong>
+            <span>卒業・独立したアイドルの記録</span>
+          </div>
+          <span class="menu-arrow">→</span>
+        </button>
+
+        <button type="button" id="goFacilitiesBtn" class="menu-card-btn secondary-menu">
+          <div class="menu-text">
+            <strong>グループ関連施設</strong>
+            <span>施設の購入・拡張で育成や収入を強化</span>
+          </div>
+          <span class="menu-arrow">→</span>
+        </button>
+      </nav>
+
+      <section class="office-reset-section">
+        <button type="button" id="resetDataBtn" class="btn btn-danger">
+          データリセット
+        </button>
+        <div id="resetConfirmBox" class="reset-confirm-box" hidden>
+          <p class="reset-confirm-text">すべての進行状況と所属アイドルが消去されます。よろしいですか？</p>
+          <div class="reset-confirm-actions">
+            <button type="button" id="cancelResetBtn" class="btn btn-secondary">キャンセル</button>
+            <button type="button" id="confirmResetBtn" class="btn btn-danger">完全にリセットする</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 3. 面接会場画面 -->
+    <main id="screenAudition" class="screen" hidden>
+      <div class="sub-header">
+        <button type="button" class="btn-back" data-nav="office">← 事務所へ</button>
+        <div class="sub-title">
+          <span class="room-tag">AUDITION ROOM</span>
+          <h2>面接会場</h2>
+        </div>
+        <span id="auditionCapBadge" class="cost-badge">枠 0/5</span>
+      </div>
+
+      <!-- 状態A: 空席（誰もいない） -->
+      <section id="auditionEmptyState" class="audition-stage-box">
+        <div class="empty-room-visual">
+          <div class="chair-icon">CHAIR</div>
+          <h3>面接会場にはまだ誰もいません</h3>
+          <p>控室から次のエントリー候補者を呼び出してください。</p>
+        </div>
+        <button type="button" id="callCandidateBtn" class="btn btn-primary btn-large">
+          候補者を呼ぶ
+        </button>
+      </section>
+
+      <!-- 状態B: 5秒待機中 -->
+      <section id="auditionWaitingState" class="audition-stage-box" hidden>
+        <div class="waiting-visual">
+          <div class="pulse-ring">
+            <span id="waitSeconds" class="wait-seconds">5</span>
+          </div>
+          <h3>候補者が入室しています...</h3>
+          <p class="wait-sub">プロフィールシート準備中（あと <span id="waitSecondsText">5.0</span> 秒）</p>
+          <div class="wait-bar-bg">
+            <div id="waitBarFill" class="wait-bar-fill"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 状態C: 候補者表示＆条件提示 -->
+      <section id="candidateCard" class="candidate-card" aria-live="polite" hidden>
+        <div class="card-meta">
+          <span class="entry-label">エントリー候補生</span>
+          <div class="meta-right">
+            <span id="candidateStamina" class="stamina-pill">体力 100</span>
+            <span id="candidateAge" class="age">--歳</span>
+          </div>
+        </div>
+
+        <div class="name-display">
+          <div id="kanjiName" class="kanji-name">--- ---</div>
+        </div>
+
+        <div id="statsGrid" class="stats-grid"></div>
+
+        <!-- 審査フェーズ -->
+        <div id="reviewControls" class="phase-box">
+          <p id="errorMsg" class="error-msg" hidden></p>
+          <div class="card-actions">
+            <button type="button" id="dismissBtn" class="btn btn-secondary">不採用・次へ</button>
+            <button type="button" id="passBtn" class="btn btn-primary">合格（条件提示）</button>
+          </div>
+        </div>
+
+        <!-- 条件提示（契約金・サラリー承諾）フェーズ -->
+        <div id="offerBox" class="offer-box" hidden>
+          <div class="offer-title">契約条件提示</div>
+          <div class="offer-grid">
+            <div class="offer-item">
+              <span>契約金（即時支払）</span>
+              <strong id="offerSigningFee">0G</strong>
+            </div>
+            <div class="offer-item">
+              <span>初期サラリー（月給）</span>
+              <strong id="offerSalary">0G / 月</strong>
+            </div>
+          </div>
+          <p id="offerErrorMsg" class="error-msg" hidden></p>
+          <div class="card-actions">
+            <button type="button" id="cancelOfferBtn" class="btn btn-secondary">戻る</button>
+            <button type="button" id="acceptOfferBtn" class="btn btn-gold">承諾して契約する</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 4. 所属アイドル管理画面 -->
+    <main id="screenRoster" class="screen" hidden>
+      <div class="sub-header">
+        <button type="button" class="btn-back" data-nav="office">← 事務所へ</button>
+        <div class="sub-title">
+          <h2>所属アイドル管理</h2>
+        </div>
+        <span id="rosterCountBadge" class="cost-badge">0 / 5名</span>
+      </div>
+
+      <section class="roster-panel">
+        <ul id="rosterList" class="roster-list"></ul>
+      </section>
+    </main>
+
+    <!-- 5. アイドル名鑑画面 -->
+    <main id="screenHall" class="screen" hidden>
+      <div class="sub-header">
+        <button type="button" class="btn-back" data-nav="office">← 事務所へ</button>
+        <div class="sub-title">
+          <h2>アイドル名鑑</h2>
+        </div>
+        <span id="hallCountBadge" class="cost-badge">0名</span>
+      </div>
+
+      <section class="roster-panel">
+        <ul id="hallList" class="roster-list"></ul>
+      </section>
+    </main>
+
+    <!-- 6. グループ関連施設画面 -->
+    <main id="screenFacilities" class="screen" hidden>
+      <div class="sub-header">
+        <button type="button" class="btn-back" data-nav="office">← 事務所へ</button>
+        <div class="sub-title">
+          <h2>グループ関連施設</h2>
+        </div>
+        <span id="facilitiesCountBadge" class="cost-badge">0 / 12</span>
+      </div>
+
+      <p id="facilitiesMsg" class="info-msg" hidden></p>
+
+      <section class="roster-panel">
+        <ul id="facilitiesList" class="roster-list"></ul>
+      </section>
+    </main>
+
+    <!-- オファー受信箱ダイアログ（モーダル） -->
+    <div id="actionModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="actionModalTitle" hidden>
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div>
+            <span class="modal-sub" id="actionModalMemberName">アイドル名</span>
+            <h3 id="actionModalTitle">提案・依頼オファー受信箱</h3>
+          </div>
+          <button type="button" id="closeActionModalBtn" class="modal-close-btn" aria-label="閉じる">✕</button>
+        </div>
+        <p id="modalNotice" class="modal-notice" hidden></p>
+        <ul id="actionModalList" class="modal-action-list"></ul>
+      </div>
+    </div>
+
+    <!-- アイドル大賞・各部門賞発表モーダル -->
+    <div id="awardModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="awardModalTitle" hidden>
+      <div class="modal-sheet award-sheet">
+        <div class="modal-header">
+          <div>
+            <span class="modal-sub" id="awardModalSub">第1回（TURN 60）</span>
+            <h3 id="awardModalTitle">アイドル大賞・部門賞発表</h3>
+          </div>
+          <button type="button" id="closeAwardModalBtn" class="modal-close-btn" aria-label="閉じる">✕</button>
+        </div>
+        <ul id="awardModalList" class="award-result-list"></ul>
+      </div>
+    </div>
+
+    <!-- 卒業・独立発表モーダル -->
+    <div id="gradModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="gradModalTitle" hidden>
+      <div class="modal-sheet award-sheet">
+        <div class="modal-header">
+          <div>
+            <span class="modal-sub" id="gradModalSub">卒業＆独立</span>
+            <h3 id="gradModalTitle">アイドル卒業のお知らせ</h3>
+          </div>
+          <button type="button" id="closeGradModalBtn" class="modal-close-btn" aria-label="閉じる">✕</button>
+        </div>
+        <ul id="gradModalList" class="award-result-list"></ul>
+      </div>
+    </div>
+
+    <!-- ランダムイベントモーダル -->
+    <div id="eventModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="eventModalTitle" hidden>
+      <div class="modal-sheet award-sheet">
+        <div class="modal-header">
+          <div>
+            <span class="modal-sub" id="eventModalSub">ランダムイベント</span>
+            <h3 id="eventModalTitle">イベント発生</h3>
+          </div>
+          <button type="button" id="closeEventModalBtn" class="modal-close-btn" aria-label="閉じる">✕</button>
+        </div>
+        <ul id="eventModalBody" class="award-result-list"></ul>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./script.js"></script>
+</body>
+</html>
