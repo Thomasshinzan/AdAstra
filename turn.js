@@ -1,10 +1,10 @@
-import { state, updateAllViews, saveGame } from "./script.js?v=3";
-import { calculateMemberSalary } from "./roster.js?v=3";
-import { refreshMemberOffers } from "./offers.js?v=3";
-import { processAwardsCeremony } from "./awards.js?v=3";
-import { checkAndProcessGraduations } from "./hall.js?v=3";
-import { getActionCostMultiplier, getStatGainMultiplier } from "./facilities.js?v=3";
-import { processRandomEvent } from "./events.js?v=3";
+import { state, updateAllViews, saveGame } from "./script.js?v=4";
+import { calculateMemberSalary } from "./roster.js?v=4";
+import { refreshMemberOffers } from "./offers.js?v=4";
+import { processAwardsCeremony } from "./awards.js?v=4";
+import { checkAndProcessGraduations } from "./hall.js?v=4";
+import { getActionCostMultiplier, getStatGainMultiplier } from "./facilities.js?v=4";
+import { processRandomEvent } from "./events.js?v=4";
 
 function rollMagnitude(tier) {
   const ranges = state.data.magnitudeRanges;
@@ -106,10 +106,7 @@ function settleCompletedContract(member, contract, action) {
 function processIdleRestTurn(member, restAction) {
   applyStaminaTick(member, restAction);
   applyActionEffects(member, restAction, 0.5);
-  const restCost = rollMoneyMagnitude(restAction.funds || -1, restAction.id);
-  if (state.funds + restCost >= 0) {
-    state.funds += restCost;
-  }
+  // 待機中の休暇は無料
 }
 
 export function handleEndTurn() {

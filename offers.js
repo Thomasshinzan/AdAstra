@@ -1,5 +1,5 @@
-import { state } from "./script.js?v=3";
-import { getActionCostMultiplier, getActionIncomeMultiplier } from "./facilities.js?v=3";
+import { state } from "./script.js?v=4";
+import { getActionCostMultiplier, getActionIncomeMultiplier } from "./facilities.js?v=4";
 
 function randomInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -72,6 +72,7 @@ function calculateOfferMoney(member, action, months) {
     return Math.round(total / 1000) * 1000;
   }
 
+  if (!action.funds) return 0;
   const luxuryFactor = 1 + (avgStat / 100) * 0.45 + Math.min(0.8, fame / 400);
   const costMult = getActionCostMultiplier(action.id);
   const totalCost = baseMonthly * months * luxuryFactor * costMult;
