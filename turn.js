@@ -1,10 +1,15 @@
-import { state, updateAllViews, saveGame } from "./script.js?v=8";
-import { calculateMemberSalary } from "./roster.js?v=8";
-import { refreshMemberOffers } from "./offers.js?v=8";
-import { processAwardsCeremony } from "./awards.js?v=8";
-import { checkAndProcessGraduations } from "./hall.js?v=8";
-import { getActionCostMultiplier, getStatGainMultiplier } from "./facilities.js?v=8";
-import { processRandomEvent } from "./events.js?v=8";
+import { state, updateAllViews, saveGame } from "./script.js?v=9";
+import { calculateMemberSalary } from "./roster.js?v=9";
+import { refreshMemberOffers } from "./offers.js?v=9";
+import { processAwardsCeremony } from "./awards.js?v=9";
+import { checkAndProcessGraduations } from "./hall.js?v=9";
+import { getActionCostMultiplier, getStatGainMultiplier } from "./facilities.js?v=9";
+import { processRandomEvent } from "./events.js?v=9";
+
+function roundProbabilistic(value) {
+  const floor = Math.floor(value);
+  return floor + (Math.random() < value - floor ? 1 : 0);
+}
 
 function rollMagnitude(tier) {
   const ranges = state.data.magnitudeRanges;
@@ -23,7 +28,7 @@ function rollStaminaDelta(tier, actionId) {
     return -drain;
   }
   const base = rollMagnitude(tier);
-  return Math.round(base * getStatGainMultiplier(actionId, "stamina"));
+  return roundProbabilistic(base * getStatGainMultiplier(actionId, "stamina"));
 }
 
 function rollMoneyMagnitude(tier, actionId) {
@@ -44,7 +49,7 @@ function applyActionEffects(member, action, scaleMultiplier = 1) {
     if (key === "stamina") continue;
     const baseDelta = rollMagnitude(tier);
     const facMult = baseDelta > 0 ? getStatGainMultiplier(action.id, key) : 1;
-    const scaled = Math.round(baseDelta * scaleMultiplier * facMult);
+    const scaled = baseDelta > 0 ? roundProbabilistic(baseDelta * scaleMultiplier * facMult) : Math.round(baseDelta * scaleMultiplier * facMult);
 
     if (key === "fame") {
       const prevFame = member.fame || 0;
