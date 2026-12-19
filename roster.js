@@ -4,8 +4,8 @@ import {
   getMaxCapacity,
   updateAllViews,
   saveGame
-} from "./script.js?v=6";
-import { getRank } from "./audition.js?v=6";
+} from "./script.js?v=7";
+import { getRank } from "./audition.js?v=7";
 
 let editingMemberId = null;
 
@@ -219,11 +219,7 @@ export function renderRoster() {
     salaryBadge.className = "salary-badge";
     salaryBadge.textContent = `月給 ${formatYen(member.salary ?? 50000)}`;
 
-    const salesBadge = document.createElement("span");
-    salesBadge.className = "sales-badge";
-    salesBadge.textContent = `売上 ${formatYen(member.totalSales ?? 0)}`;
-
-    badges.append(fameBadge, salaryBadge, salesBadge);
+    badges.append(fameBadge, salaryBadge);
     identity.append(nameRow, badges);
 
     const releaseBtn = document.createElement("button");

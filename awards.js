@@ -1,4 +1,4 @@
-import { state, formatYen } from "./script.js?v=6";
+import { state, formatYen } from "./script.js?v=7";
 
 const RIVAL_AGENCIES = [
   "月影プロ",

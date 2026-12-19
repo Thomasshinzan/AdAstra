@@ -1,5 +1,5 @@
-import { state } from "./script.js?v=6";
-import { getActionCostMultiplier, getActionIncomeMultiplier } from "./facilities.js?v=6";
+import { state } from "./script.js?v=7";
+import { getActionCostMultiplier, getActionIncomeMultiplier } from "./facilities.js?v=7";
 
 function randomInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -86,10 +86,10 @@ export function createOfferForMember(member) {
 
   const existingIds = new Set((member.offers || []).map((o) => o.actionId));
   let candidates = actions.filter(
-    (a) => fame >= (a.requiredFame || 0) && !existingIds.has(a.id)
+    (a) => fame >= (a.requiredFame || 0) && (a.maxFame == null || fame <= a.maxFame) && !existingIds.has(a.id)
   );
   if (candidates.length === 0) {
-    candidates = actions.filter((a) => fame >= (a.requiredFame || 0));
+    candidates = actions.filter((a) => fame >= (a.requiredFame || 0) && (a.maxFame == null || fame <= a.maxFame));
   }
   if (candidates.length === 0) return null;
 

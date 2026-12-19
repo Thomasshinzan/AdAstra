@@ -540,7 +540,8 @@
         "stamina": -2,
         "fame": 1
       },
-      "desc": "演技++ / 名声+ / 体力--"
+      "desc": "演技++ / 名声+ / 体力--",
+      "maxFame": 200
     },
     {
       "id": "musical",
@@ -564,7 +565,8 @@
         "stamina": -2,
         "fame": 1
       },
-      "desc": "歌唱++ / ダンス+ / 演技+ / 名声+ / 体力--"
+      "desc": "歌唱++ / ダンス+ / 演技+ / 名声+ / 体力--",
+      "maxFame": 200
     },
     {
       "id": "localPromo",
@@ -585,7 +587,8 @@
         "stamina": -1,
         "fame": -1
       },
-      "desc": "性格+ / 体力- / 名声-"
+      "desc": "性格+ / 体力- / 名声-",
+      "maxFame": 30
     },
     {
       "id": "netStream",
@@ -606,7 +609,8 @@
         "fame": 1,
         "stamina": -1
       },
-      "desc": "性格+ / 名声+ / 体力-"
+      "desc": "性格+ / 名声+ / 体力-",
+      "maxFame": 100
     },
     {
       "id": "magModel",
@@ -626,7 +630,8 @@
         "fame": 1,
         "stamina": -1
       },
-      "desc": "容姿+ / 名声+ / 体力-"
+      "desc": "容姿+ / 名声+ / 体力-",
+      "maxFame": 150
     },
     {
       "id": "radio",
@@ -647,7 +652,8 @@
         "fame": 1,
         "stamina": -1
       },
-      "desc": "知性+ / 名声+ / 体力-"
+      "desc": "知性+ / 名声+ / 体力-",
+      "maxFame": 150
     },
     {
       "id": "backDancer",
@@ -666,7 +672,8 @@
         "dance": 2,
         "stamina": -2
       },
-      "desc": "ダンス++ / 体力--"
+      "desc": "ダンス++ / 体力--",
+      "maxFame": 80
     },
     {
       "id": "reenactment",
@@ -685,7 +692,8 @@
         "acting": 1,
         "stamina": -1
       },
-      "desc": "演技+ / 体力-"
+      "desc": "演技+ / 体力-",
+      "maxFame": 50
     },
     {
       "id": "streetEvent",
@@ -706,7 +714,8 @@
         "vocal": 1,
         "stamina": -1
       },
-      "desc": "性格+ / 歌唱+ / 体力-"
+      "desc": "性格+ / 歌唱+ / 体力-",
+      "maxFame": 30
     },
     {
       "id": "variety",
@@ -728,7 +737,8 @@
         "stamina": -1,
         "fame": 1
       },
-      "desc": "[名声10] 性格+ / 知性+ / 名声+ / 体力-"
+      "desc": "[名声10] 性格+ / 知性+ / 名声+ / 体力-",
+      "maxFame": 300
     },
     {
       "id": "webAd",
@@ -749,7 +759,8 @@
         "fame": 1,
         "stamina": -1
       },
-      "desc": "[名声10] 容姿+ / 名声+ / 体力-"
+      "desc": "[名声10] 容姿+ / 名声+ / 体力-",
+      "maxFame": 300
     },
     {
       "id": "musicShow",
@@ -770,11 +781,12 @@
         "fame": 2,
         "stamina": -1
       },
-      "desc": "[名声20] 歌唱+ / 名声++ / 体力-"
+      "desc": "[名声20] 歌唱+ / 名声++ / 体力-",
+      "maxFame": 500
     },
     {
       "id": "voiceActor",
-      "label": "声優（モブ・ゲスト）",
+      "label": "声優",
       "category": "request",
       "requiredFame": 20,
       "earnsMoney": true,
@@ -812,7 +824,8 @@
         "fame": 1,
         "stamina": -1
       },
-      "desc": "[名声30] 容姿++ / 名声+ / 体力-"
+      "desc": "[名声30] 容姿++ / 名声+ / 体力-",
+      "maxFame": 500
     },
     {
       "id": "drama",
@@ -854,7 +867,8 @@
         "fame": 2,
         "stamina": -1
       },
-      "desc": "[名声70] 容姿+ / 名声++ / 体力-"
+      "desc": "[名声70] 容姿+ / 名声++ / 体力-",
+      "maxFame": 500
     },
     {
       "id": "movie",

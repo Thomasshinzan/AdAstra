@@ -1,10 +1,10 @@
-import { state, updateAllViews, saveGame } from "./script.js?v=6";
-import { calculateMemberSalary } from "./roster.js?v=6";
-import { refreshMemberOffers } from "./offers.js?v=6";
-import { processAwardsCeremony } from "./awards.js?v=6";
-import { checkAndProcessGraduations } from "./hall.js?v=6";
-import { getActionCostMultiplier, getStatGainMultiplier } from "./facilities.js?v=6";
-import { processRandomEvent } from "./events.js?v=6";
+import { state, updateAllViews, saveGame } from "./script.js?v=7";
+import { calculateMemberSalary } from "./roster.js?v=7";
+import { refreshMemberOffers } from "./offers.js?v=7";
+import { processAwardsCeremony } from "./awards.js?v=7";
+import { checkAndProcessGraduations } from "./hall.js?v=7";
+import { getActionCostMultiplier, getStatGainMultiplier } from "./facilities.js?v=7";
+import { processRandomEvent } from "./events.js?v=7";
 
 function rollMagnitude(tier) {
   const ranges = state.data.magnitudeRanges;
