@@ -5,9 +5,9 @@ import {
   clearWaitTimer,
   updateAllViews,
   saveGame
-} from "./script.js?v=7";
-import { refreshMemberOffers } from "./offers.js?v=7";
-import { getAuditionStatMultiplier } from "./facilities.js?v=7";
+} from "./script.js?v=8";
+import { refreshMemberOffers } from "./offers.js?v=8";
+import { getAuditionStatMultiplier } from "./facilities.js?v=8";
 
 const els = {
   auditionCapBadge: document.getElementById("auditionCapBadge"),
@@ -90,7 +90,7 @@ function generateSurname() {
 }
 
 function generateGivenName() {
-  const type = pickRandom(["kanji2", "kanji1", "hiragana", "generated2"]);
+  const type = pickRandom(["kanji2","kanji2","kanji2","kanji2","kanji2","generated2","generated2","generated2","kanji1","hiragana"]);
 
   if (type === "kanji2") return pickRandom(state.data.kanji2);
   if (type === "kanji1") return pickRandom(state.data.kanji1);
