@@ -1,5 +1,5 @@
-import { state, formatYen } from "./script.js?v=14";
-import { getRank } from "./audition.js?v=14";
+import { state, formatYen } from "./script.js?v=15";
+import { getRank } from "./audition.js?v=15";
 
 const els = {
   hallCountBadge: document.getElementById("hallCountBadge"),
@@ -99,7 +99,7 @@ export function renderHallOfFame() {
   if (list.length === 0) {
     const empty = document.createElement("li");
     empty.className = "empty-state";
-    empty.textContent = "まだ卒業・独立したアイドルはいません。いずれかの能力を200まで伸ばすと記録されます。";
+    empty.textContent = "まだ卒業・独立したアイドルはいません。いずれかの能力を300まで伸ばすと記録されます。";
     els.hallList.appendChild(empty);
     return;
   }
