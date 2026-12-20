@@ -1,10 +1,10 @@
-import { state, updateAllViews, saveGame } from "./script.js?v=12";
-import { calculateMemberSalary } from "./roster.js?v=12";
-import { refreshMemberOffers } from "./offers.js?v=12";
-import { processAwardsCeremony } from "./awards.js?v=12";
-import { checkAndProcessGraduations } from "./hall.js?v=12";
-import { getActionCostMultiplier, getStatGainMultiplier } from "./facilities.js?v=12";
-import { processRandomEvent } from "./events.js?v=12";
+import { state, updateAllViews, saveGame } from "./script.js?v=13";
+import { calculateMemberSalary } from "./roster.js?v=13";
+import { refreshMemberOffers } from "./offers.js?v=13";
+import { processAwardsCeremony } from "./awards.js?v=13";
+import { checkAndProcessGraduations } from "./hall.js?v=13";
+import { getActionCostMultiplier, getStatGainMultiplier } from "./facilities.js?v=13";
+import { processRandomEvent } from "./events.js?v=13";
 
 function roundProbabilistic(value) {
   const floor = Math.floor(value);

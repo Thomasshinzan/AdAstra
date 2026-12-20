@@ -4,8 +4,8 @@ import {
   getMaxCapacity,
   updateAllViews,
   saveGame
-} from "./script.js?v=12";
-import { getRank } from "./audition.js?v=12";
+} from "./script.js?v=13";
+import { getRank } from "./audition.js?v=13";
 
 let editingMemberId = null;
 
@@ -272,7 +272,28 @@ export function renderRoster() {
       miniGrid.appendChild(cell);
     }
 
-    li.append(top, staminaRow, statusBox, miniGrid);
+    const awards = Array.isArray(member.awards) ? member.awards : [];
+    const awardsBox = document.createElement("div");
+    awardsBox.className = "hall-awards-row";
+    const awardsLabel = document.createElement("span");
+    awardsLabel.className = "hall-awards-label";
+    awardsLabel.textContent = "受賞歴";
+    awardsBox.appendChild(awardsLabel);
+    if (awards.length === 0) {
+      const none = document.createElement("span");
+      none.className = "hall-awards-none";
+      none.textContent = "なし";
+      awardsBox.appendChild(none);
+    } else {
+      for (const a of awards) {
+        const badge = document.createElement("span");
+        badge.className = `award-mini-badge${a.isGrand ? " is-grand" : ""}`;
+        badge.textContent = `第${a.edition}回 ${a.label}`;
+        awardsBox.appendChild(badge);
+      }
+    }
+
+    li.append(top, staminaRow, statusBox, miniGrid, awardsBox);
     els.rosterList.appendChild(li);
   }
 }

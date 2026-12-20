@@ -3,7 +3,7 @@ import {
   formatYen,
   updateAllViews,
   saveGame
-} from "./script.js?v=12";
+} from "./script.js?v=13";
 
 const els = {
   facilitiesCountBadge: document.getElementById("facilitiesCountBadge"),
