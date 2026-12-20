@@ -352,13 +352,16 @@
       "id": "photographer",
       "label": "専属カメラマン",
       "cost": 13200000,
-      "desc": "雑誌モデル・写真集撮影の名声値上昇 +10%",
+      "desc": "雑誌モデル・写真集撮影・雑誌連載の名声値上昇 +10%",
       "effects": {
         "statGainBonus": {
           "magModel": {
             "fame": 0.1
           },
           "photoBook": {
+            "fame": 0.1
+          },
+          "magazineColumn": {
             "fame": 0.1
           }
         }
@@ -393,7 +396,7 @@
       "id": "goodsDept",
       "label": "グッズ企画・販売部門",
       "cost": 39600000,
-      "desc": "ファッションショー・映画・全国ツアー・音楽フェス・紅白・舞台・ミュージカルの収入 +10%",
+      "desc": "ファッションショー・映画・全国ツアー・音楽フェス・紅白・舞台・ミュージカル・ドーム公演の収入 +10%",
       "effects": {
         "workIncomeBonus": {
           "fashionShow": 0.1,
@@ -402,7 +405,8 @@
           "musicFest": 0.1,
           "kohaku": 0.1,
           "stage": 0.1,
-          "musical": 0.1
+          "musical": 0.1,
+          "domeLive": 0.1
         }
       }
     },
