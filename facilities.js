@@ -3,12 +3,13 @@ import {
   formatYen,
   updateAllViews,
   saveGame
-} from "./script.js?v=10";
+} from "./script.js?v=11";
 
 const els = {
   facilitiesCountBadge: document.getElementById("facilitiesCountBadge"),
   facilitiesList: document.getElementById("facilitiesList"),
-  facilitiesMsg: document.getElementById("facilitiesMsg")
+  facilitiesMsg: document.getElementById("facilitiesMsg"),
+  facilitiesFunds: document.getElementById("facilitiesFunds")
 };
 
 export function hasFacility(facilityId) {
@@ -96,6 +97,7 @@ function showMsg(text) {
 export function renderFacilities() {
   if (!els.facilitiesList || !els.facilitiesCountBadge) return;
 
+  if (els.facilitiesFunds) els.facilitiesFunds.textContent = formatYen(state.funds);
   const list = Array.isArray(state.data?.facilities) ? state.data.facilities : [];
   const ownedCount = list.filter((f) => hasFacility(f.id)).length;
   els.facilitiesCountBadge.textContent = `${ownedCount} / ${list.length}`;
