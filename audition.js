@@ -5,9 +5,9 @@ import {
   clearWaitTimer,
   updateAllViews,
   saveGame
-} from "./script.js?v=11";
-import { refreshMemberOffers } from "./offers.js?v=11";
-import { getAuditionStatMultiplier } from "./facilities.js?v=11";
+} from "./script.js?v=12";
+import { refreshMemberOffers } from "./offers.js?v=12";
+import { getAuditionStatMultiplier } from "./facilities.js?v=12";
 
 const els = {
   auditionCapBadge: document.getElementById("auditionCapBadge"),
@@ -105,7 +105,9 @@ function generateStats() {
   const stats = {};
   for (const def of state.data.statDefs) {
     const raw = randomInt(min, max);
-    stats[def.key] = Math.min(maxStat, Math.round(raw * mult));
+    const scaled = raw * mult;
+    const floor = Math.floor(scaled);
+    stats[def.key] = Math.min(maxStat, floor + (Math.random() < scaled - floor ? 1 : 0));
   }
   return stats;
 }
