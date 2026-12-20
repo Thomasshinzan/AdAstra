@@ -3,7 +3,7 @@ import {
   formatYen,
   updateAllViews,
   saveGame
-} from "./script.js?v=9";
+} from "./script.js?v=10";
 
 const els = {
   facilitiesCountBadge: document.getElementById("facilitiesCountBadge"),
@@ -15,6 +15,19 @@ export function hasFacility(facilityId) {
   return Array.isArray(state.facilities) && state.facilities.includes(facilityId);
 }
 
+export function getFacilityLevel(facilityId) {
+  const lv = state.facilityLevels?.[facilityId];
+  return typeof lv === "number" ? Math.min(10, Math.max(1, lv)) : 1;
+}
+
+function effectScale(facilityId) {
+  return getFacilityLevel(facilityId) / 10;
+}
+
+export function facilityUpgradeCost(fac) {
+  return Math.round((fac.cost * 0.2 * getFacilityLevel(fac.id)) / 10000) * 10000;
+}
+
 export function getActionCostMultiplier(actionId) {
   const facilities = Array.isArray(state.data?.facilities) ? state.data.facilities : [];
   let mult = 1;
@@ -22,7 +35,7 @@ export function getActionCostMultiplier(actionId) {
     if (!hasFacility(fac.id)) continue;
     const fx = fac.effects || {};
     if (fx.costReduction && typeof fx.costReduction[actionId] === "number") {
-      mult *= 1 - fx.costReduction[actionId];
+      mult *= 1 - fx.costReduction[actionId] * effectScale(fac.id);
     }
   }
   return Math.max(0.1, mult);
@@ -35,10 +48,10 @@ export function getActionIncomeMultiplier(actionId) {
     if (!hasFacility(fac.id)) continue;
     const fx = fac.effects || {};
     if (typeof fx.allWorkIncomeBonus === "number") {
-      bonus += fx.allWorkIncomeBonus;
+      bonus += fx.allWorkIncomeBonus * effectScale(fac.id);
     }
     if (fx.workIncomeBonus && typeof fx.workIncomeBonus[actionId] === "number") {
-      bonus += fx.workIncomeBonus[actionId];
+      bonus += fx.workIncomeBonus[actionId] * effectScale(fac.id);
     }
   }
   return 1 + bonus;
@@ -55,7 +68,7 @@ export function getStatGainMultiplier(actionId, statKey) {
       fx.statGainBonus[actionId] &&
       typeof fx.statGainBonus[actionId][statKey] === "number"
     ) {
-      bonus += fx.statGainBonus[actionId][statKey];
+      bonus += fx.statGainBonus[actionId][statKey] * effectScale(fac.id);
     }
   }
   return 1 + bonus;
@@ -68,7 +81,7 @@ export function getAuditionStatMultiplier() {
     if (!hasFacility(fac.id)) continue;
     const fx = fac.effects || {};
     if (typeof fx.auditionStatBonus === "number") {
-      bonus += fx.auditionStatBonus;
+      bonus += fx.auditionStatBonus * effectScale(fac.id);
     }
   }
   return 1 + bonus;
@@ -104,16 +117,30 @@ export function renderFacilities() {
 
     const desc = document.createElement("div");
     desc.className = "roster-age";
-    desc.textContent = fac.desc;
+    desc.textContent = owned ? `${fac.desc}（現在Lv${getFacilityLevel(fac.id)}：効果${getFacilityLevel(fac.id) * 10}%）` : `${fac.desc}（Lv10で最大効果）`;
 
     info.append(name, desc);
 
     const statusBadge = document.createElement("span");
     statusBadge.className = owned ? "fame-badge" : "salary-badge";
-    statusBadge.textContent = owned ? "保有済" : formatYen(fac.cost);
+    statusBadge.textContent = owned ? `Lv${getFacilityLevel(fac.id)} / 10` : formatYen(fac.cost);
 
     top.append(info, statusBadge);
     li.appendChild(top);
+
+    if (owned && getFacilityLevel(fac.id) < 10) {
+      const upCost = facilityUpgradeCost(fac);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn-primary";
+      btn.textContent = `Lv${getFacilityLevel(fac.id) + 1}に上げる（${formatYen(upCost)}）`;
+      btn.dataset.upgradeFacilityId = fac.id;
+      if (state.funds < upCost) {
+        btn.disabled = true;
+        btn.style.opacity = "0.5";
+      }
+      li.appendChild(btn);
+    }
 
     if (!owned) {
       const btn = document.createElement("button");
@@ -136,6 +163,24 @@ export function bindFacilitiesEvents() {
   if (!els.facilitiesList) return;
 
   els.facilitiesList.addEventListener("click", (e) => {
+    const upBtn = e.target.closest("[data-upgrade-facility-id]");
+    if (upBtn) {
+      const fac = (state.data?.facilities || []).find((f) => f.id === upBtn.dataset.upgradeFacilityId);
+      if (!fac || !hasFacility(fac.id) || getFacilityLevel(fac.id) >= 10) return;
+      const upCost = facilityUpgradeCost(fac);
+      if (state.funds < upCost) {
+        showMsg("資金が不足しています。");
+        return;
+      }
+      state.funds -= upCost;
+      if (!state.facilityLevels) state.facilityLevels = {};
+      state.facilityLevels[fac.id] = getFacilityLevel(fac.id) + 1;
+      saveGame();
+      updateAllViews();
+      showMsg(`「${fac.label}」がLv${state.facilityLevels[fac.id]}になりました！`);
+      return;
+    }
+
     const btn = e.target.closest("[data-buy-facility-id]");
     if (!btn) return;
 
@@ -151,6 +196,8 @@ export function bindFacilitiesEvents() {
     state.funds -= fac.cost;
     if (!Array.isArray(state.facilities)) state.facilities = [];
     state.facilities.push(facId);
+    if (!state.facilityLevels) state.facilityLevels = {};
+    state.facilityLevels[facId] = 1;
     saveGame();
     updateAllViews();
     showMsg(`「${fac.label}」を購入しました！`);

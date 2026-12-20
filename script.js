@@ -2,17 +2,17 @@ import {
   initNamePools,
   resetAuditionRoom,
   bindAuditionEvents
-} from "./audition.js?v=9";
+} from "./audition.js?v=10";
 import {
   renderRoster,
   bindRosterEvents,
   openOfferModal
-} from "./roster.js?v=9";
-import { handleEndTurn } from "./turn.js?v=9";
-import { bindAwardEvents } from "./awards.js?v=9";
-import { renderHallOfFame, bindHallEvents } from "./hall.js?v=9";
-import { renderFacilities, bindFacilitiesEvents } from "./facilities.js?v=9";
-import { bindEventModalEvents } from "./events.js?v=9";
+} from "./roster.js?v=10";
+import { handleEndTurn } from "./turn.js?v=10";
+import { bindAwardEvents } from "./awards.js?v=10";
+import { renderHallOfFame, bindHallEvents } from "./hall.js?v=10";
+import { renderFacilities, bindFacilitiesEvents } from "./facilities.js?v=10";
+import { bindEventModalEvents } from "./events.js?v=10";
 
 const STORAGE_KEY = "idol_production_save_v7";
 
@@ -30,7 +30,8 @@ export const state = {
   productionLevel: 1,
   roster: [],
   alumni: [],
-  facilities: []
+  facilities: [],
+  facilityLevels: {}
 };
 
 const homeEls = {
@@ -307,6 +308,7 @@ function handleResetAllData() {
   state.roster = [];
   state.alumni = [];
   state.facilities = [];
+  state.facilityLevels = {};
   updateAllViews();
   showScreen("home");
   showHomeMsg("データを初期化しました。");
@@ -319,7 +321,8 @@ export function saveGame() {
     productionLevel: state.productionLevel,
     roster: state.roster,
     alumni: state.alumni,
-    facilities: state.facilities
+    facilities: state.facilities,
+    facilityLevels: state.facilityLevels || {}
   };
   localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
 }
@@ -332,6 +335,7 @@ function loadGame() {
   state.roster = [];
   state.alumni = [];
   state.facilities = [];
+  state.facilityLevels = {};
 
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -341,6 +345,7 @@ function loadGame() {
     if (typeof saved.funds === "number") state.funds = saved.funds;
     if (typeof saved.productionLevel === "number") state.productionLevel = saved.productionLevel;
     if (Array.isArray(saved.facilities)) state.facilities = saved.facilities;
+    if (saved.facilityLevels && typeof saved.facilityLevels === "object") state.facilityLevels = saved.facilityLevels;
     if (Array.isArray(saved.alumni)) {
       state.alumni = saved.alumni.map((a) => ({
         ...a,
