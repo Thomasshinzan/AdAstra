@@ -2,17 +2,17 @@ import {
   initNamePools,
   resetAuditionRoom,
   bindAuditionEvents
-} from "./audition.js?v=25";
+} from "./audition.js?v=26";
 import {
   renderRoster,
   bindRosterEvents,
   openOfferModal
-} from "./roster.js?v=25";
-import { handleEndTurn } from "./turn.js?v=25";
-import { bindAwardEvents, renderTrophyRoom } from "./awards.js?v=25";
-import { renderHallOfFame, bindHallEvents } from "./hall.js?v=25";
-import { renderFacilities, bindFacilitiesEvents } from "./facilities.js?v=25";
-import { bindEventModalEvents } from "./events.js?v=25";
+} from "./roster.js?v=26";
+import { handleEndTurn } from "./turn.js?v=26";
+import { bindAwardEvents, renderTrophyRoom } from "./awards.js?v=26";
+import { renderHallOfFame, bindHallEvents } from "./hall.js?v=26";
+import { renderFacilities, bindFacilitiesEvents } from "./facilities.js?v=26";
+import { bindEventModalEvents } from "./events.js?v=26";
 
 const STORAGE_KEY = "idol_production_save_v7";
 
@@ -141,6 +141,7 @@ export function showScreen(screenName) {
   if (screenName === "home") {
     homeEls.homeMsg.hidden = true;
     updateHomeView();
+    maybeShowAuditionGuide();
   } else if (screenName === "office") {
     homeEls.officeMsg.hidden = true;
     homeEls.resetDataBtn.hidden = false;
@@ -160,6 +161,33 @@ export function showScreen(screenName) {
   }
 }
 
+let auditionGuideDismissedTurn = -1;
+let auditionGuideShownTurn = -1;
+
+function maybeShowAuditionGuide() {
+  const modal = document.getElementById("auditionGuideModal");
+  if (!modal || !modal.hidden) return;
+  if (!isAuditionWeek(state.turn)) return;
+  if (state.roster.length >= getMaxCapacity()) return;
+  if (auditionGuideDismissedTurn === state.turn) return;
+  if (homeEls.screenHome.hidden) return;
+  // 他のモーダル（イベント・卒業・賞）が開いている間は待つ
+  const others = ["eventModal", "gradModal", "awardModal", "actionModal"];
+  if (others.some((id) => { const el = document.getElementById(id); return el && !el.hidden; })) {
+    setTimeout(maybeShowAuditionGuide, 600);
+    return;
+  }
+  auditionGuideShownTurn = state.turn;
+  const vacancy = getMaxCapacity() - state.roster.length;
+  const text = document.getElementById("auditionGuideText");
+  if (text) {
+    text.textContent = state.roster.length === 0
+      ? "事務所にはまだアイドルがいません。面接は年に一度、2月第3週だけです。面接会場で新人をスカウトしましょう！"
+      : `定員に空きが${vacancy}名分あります。面接は年に一度、2月第3週だけです。面接会場で新人をスカウトしましょう！`;
+  }
+  modal.hidden = false;
+}
+
 export function updateAllViews() {
   updateHeader();
   updateHomeView();
@@ -168,6 +196,7 @@ export function updateAllViews() {
   renderHallOfFame();
   renderFacilities();
   homeEls.auditionCapBadge.textContent = `枠 ${state.roster.length}/${getMaxCapacity()}`;
+  maybeShowAuditionGuide();
 }
 
 function updateHeader() {
@@ -443,6 +472,17 @@ function loadGame() {
 function bindHomeEvents() {
   homeEls.goOfficeBtn.addEventListener("click", () => showScreen("office"));
   if (homeEls.auditionNotice) homeEls.auditionNotice.addEventListener("click", () => showScreen("audition"));
+  const guideModal = document.getElementById("auditionGuideModal");
+  const guideGoBtn = document.getElementById("auditionGuideGoBtn");
+  const guideLaterBtn = document.getElementById("auditionGuideLaterBtn");
+  if (guideGoBtn) guideGoBtn.addEventListener("click", () => {
+    if (guideModal) guideModal.hidden = true;
+    showScreen("audition");
+  });
+  if (guideLaterBtn) guideLaterBtn.addEventListener("click", () => {
+    auditionGuideDismissedTurn = state.turn;
+    if (guideModal) guideModal.hidden = true;
+  });
   homeEls.goAuditionBtn.addEventListener("click", () => showScreen("audition"));
   homeEls.goRosterBtn.addEventListener("click", () => showScreen("roster"));
   homeEls.goHallBtn.addEventListener("click", () => showScreen("hall"));

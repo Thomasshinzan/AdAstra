@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>アド・アストラ</title>
-  <link rel="stylesheet" href="./style.css?v=25" />
-  <link rel="stylesheet" href="./home.css?v=25" />
-  <link rel="stylesheet" href="./audition.css?v=25" />
-  <link rel="stylesheet" href="./roster.css?v=25" />
+  <link rel="stylesheet" href="./style.css?v=26" />
+  <link rel="stylesheet" href="./home.css?v=26" />
+  <link rel="stylesheet" href="./audition.css?v=26" />
+  <link rel="stylesheet" href="./roster.css?v=26" />
 </head>
 <body>
   <div class="app">
@@ -359,8 +359,24 @@
         <ul id="eventModalBody" class="award-result-list"></ul>
       </div>
     </div>
+    <!-- 面接誘導ダイアログ -->
+    <div id="auditionGuideModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="auditionGuideTitle" hidden>
+      <div class="modal-sheet award-sheet">
+        <div class="modal-header">
+          <div>
+            <span class="modal-sub">年に一度の面接</span>
+            <h3 id="auditionGuideTitle">面接開催中！</h3>
+          </div>
+        </div>
+        <p id="auditionGuideText" class="info-msg"></p>
+        <div class="offer-card-btns">
+          <button type="button" id="auditionGuideLaterBtn" class="btn btn-secondary">あとで</button>
+          <button type="button" id="auditionGuideGoBtn" class="btn btn-gold">面接会場へ</button>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <script type="module" src="./script.js?v=25"></script>
+  <script type="module" src="./script.js?v=26"></script>
 </body>
 </html>
