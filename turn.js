@@ -1,10 +1,10 @@
-import { state, updateAllViews, saveGame, getCalendar } from "./script.js?v=26";
-import { calculateMemberSalary } from "./roster.js?v=26";
-import { refreshMemberOffers } from "./offers.js?v=26";
-import { processAwardsCeremony } from "./awards.js?v=26";
-import { checkAndProcessGraduations } from "./hall.js?v=26";
-import { getActionCostMultiplier, getStatGainMultiplier } from "./facilities.js?v=26";
-import { processRandomEvent } from "./events.js?v=26";
+import { state, updateAllViews, saveGame, getCalendar } from "./script.js?v=27";
+import { calculateMemberSalary } from "./roster.js?v=27";
+import { refreshMemberOffers } from "./offers.js?v=27";
+import { processAwardsCeremony } from "./awards.js?v=27";
+import { checkAndProcessGraduations } from "./hall.js?v=27";
+import { getActionCostMultiplier, getStatGainMultiplier } from "./facilities.js?v=27";
+import { processRandomEvent } from "./events.js?v=27";
 
 function roundProbabilistic(value) {
   const floor = Math.floor(value);
@@ -41,7 +41,7 @@ function rollMoneyMagnitude(tier, actionId) {
   return tier >= 0 ? rounded : -rounded;
 }
 
-function applyActionEffects(member, action, scaleMultiplier = 1) {
+function applyActionEffects(member, action, scaleMultiplier = 1, fameOverride = null) {
   const maxStamina = state.data.gameConfig.maxStamina || 100;
   const maxStat = state.data.gameConfig.maxStat || 200;
 
@@ -49,14 +49,16 @@ function applyActionEffects(member, action, scaleMultiplier = 1) {
     if (key === "stamina") continue;
     const baseDelta = rollMagnitude(tier);
     const facMult = baseDelta > 0 ? getStatGainMultiplier(action.id, key) : 1;
-    const scaled = baseDelta > 0 ? roundProbabilistic(baseDelta * scaleMultiplier * facMult) : Math.round(baseDelta * scaleMultiplier * facMult);
+    let scaled = baseDelta > 0 ? roundProbabilistic(baseDelta * scaleMultiplier * facMult) : Math.round(baseDelta * scaleMultiplier * facMult);
+    if (key === "fame" && fameOverride !== null) scaled = fameOverride;
 
     if (key === "fame") {
       const prevFame = member.fame || 0;
       const nextFame = Math.max(0, prevFame + scaled);
       const gained = nextFame - prevFame;
       member.fame = nextFame;
-      if (gained > 0) {
+      // 契約仕事の期間名声は月ごとに按分計上済み（fameOverride時）。休暇等の減少は期間集計に入れない
+      if (gained > 0 && fameOverride === null) {
         member.periodFame = (member.periodFame || 0) + gained;
         member.seasonFame = (member.seasonFame || 0) + gained;
         member.yearFame = (member.yearFame || 0) + gained;
@@ -78,21 +80,31 @@ function applyStaminaTick(member, action) {
   member.stamina = Math.max(0, Math.min(maxStamina, (member.stamina ?? maxStamina) + delta));
 }
 
+// 契約の名声上昇分を先に抽選して保持する（期間集計の月按分と実反映を一致させる）
+function rollContractFameGain(action, months) {
+  const tier = action.effects?.fame;
+  if (typeof tier !== "number" || tier === 0) return 0;
+  const scale = 1 + (months - 1) * 0.65;
+  const baseDelta = rollMagnitude(tier);
+  const facMult = baseDelta > 0 ? getStatGainMultiplier(action.id, "fame") : 1;
+  return baseDelta > 0
+    ? roundProbabilistic(baseDelta * scale * facMult)
+    : Math.round(baseDelta * scale * facMult);
+}
+
 function settleCompletedContract(member, contract, action) {
   const cfg = state.data.gameConfig;
   const months = contract.months || 1;
   const scale = 1 + (months - 1) * 0.65;
 
-  applyActionEffects(member, action, scale);
+  applyActionEffects(member, action, scale, typeof contract.awardFameTotal === "number" ? contract.awardFameTotal : null);
 
   const moneyAmount = contract.moneyAmount || 0;
   if (moneyAmount !== 0) {
     state.funds += moneyAmount;
     if (moneyAmount > 0) {
       member.totalSales = (member.totalSales || 0) + moneyAmount;
-      member.periodSales = (member.periodSales || 0) + moneyAmount;
-      member.seasonSales = (member.seasonSales || 0) + moneyAmount;
-      member.yearSales = (member.yearSales || 0) + moneyAmount;
+      // 期間売上は月ごとに按分計上済み
     }
   }
 
@@ -153,16 +165,52 @@ export function handleEndTurn() {
       const contract = member.activeContract;
       const action = actionMap.get(contract.actionId) || restAction;
 
-      // 月末（第4週終了時）に、その月の仕事月数を季節・年度へ按分
+      // 月末（第4週終了時）に、その月の仕事月数・期間名声・期間売上を季節・年度へ按分
       if (cal.week === 4 && action.earnsMoney) {
         member.periodWorkCounts[action.id] = (member.periodWorkCounts[action.id] || 0) + 1;
         member.seasonWorkCounts[action.id] = (member.seasonWorkCounts[action.id] || 0) + 1;
         member.yearWorkCounts[action.id] = (member.yearWorkCounts[action.id] || 0) + 1;
+
+        const months = contract.months || 1;
+        if (typeof contract.awardFameTotal !== "number") {
+          contract.awardFameTotal = rollContractFameGain(action, months);
+          contract.allocLog = [];
+        }
+        const fameShare = contract.awardFameTotal > 0 ? contract.awardFameTotal / months : 0;
+        const salesShare = (contract.moneyAmount || 0) > 0 ? contract.moneyAmount / months : 0;
+        if (fameShare > 0) {
+          member.periodFame = (member.periodFame || 0) + fameShare;
+          member.seasonFame = (member.seasonFame || 0) + fameShare;
+          member.yearFame = (member.yearFame || 0) + fameShare;
+        }
+        if (salesShare > 0) {
+          member.periodSales = (member.periodSales || 0) + salesShare;
+          member.seasonSales = (member.seasonSales || 0) + salesShare;
+          member.yearSales = (member.yearSales || 0) + salesShare;
+        }
+        if (!Array.isArray(contract.allocLog)) contract.allocLog = [];
+        contract.allocLog.push({ seasonKey: `${cal.year}-${cal.season}`, year: cal.year, fame: fameShare, sales: salesShare });
       }
 
       applyStaminaTick(member, action);
 
       if (member.stamina <= autoRestThreshold && action.id !== "rest") {
+        // 倒れて契約が消えたら、計上済みの期間名声・売上を取り消す（判定済みの過去期間は除く）
+        if (Array.isArray(contract.allocLog)) {
+          const seasonKey = `${cal.year}-${cal.season}`;
+          for (const entry of contract.allocLog) {
+            if (entry.seasonKey === seasonKey) {
+              member.seasonFame = Math.max(0, (member.seasonFame || 0) - entry.fame);
+              member.seasonSales = Math.max(0, (member.seasonSales || 0) - entry.sales);
+            }
+            if (entry.year === cal.year) {
+              member.yearFame = Math.max(0, (member.yearFame || 0) - entry.fame);
+              member.yearSales = Math.max(0, (member.yearSales || 0) - entry.sales);
+              member.periodFame = Math.max(0, (member.periodFame || 0) - entry.fame);
+              member.periodSales = Math.max(0, (member.periodSales || 0) - entry.sales);
+            }
+          }
+        }
         member.activeContract = null;
         member.forcedRest = true;
         member.fame = Math.max(0, member.fame - (cfg.collapseFamePenalty || 8));
