@@ -1,10 +1,10 @@
-import { state, updateAllViews, saveGame, getCalendar } from "./script.js?v=24";
-import { calculateMemberSalary } from "./roster.js?v=24";
-import { refreshMemberOffers } from "./offers.js?v=24";
-import { processAwardsCeremony } from "./awards.js?v=24";
-import { checkAndProcessGraduations } from "./hall.js?v=24";
-import { getActionCostMultiplier, getStatGainMultiplier } from "./facilities.js?v=24";
-import { processRandomEvent } from "./events.js?v=24";
+import { state, updateAllViews, saveGame, getCalendar } from "./script.js?v=25";
+import { calculateMemberSalary } from "./roster.js?v=25";
+import { refreshMemberOffers } from "./offers.js?v=25";
+import { processAwardsCeremony } from "./awards.js?v=25";
+import { checkAndProcessGraduations } from "./hall.js?v=25";
+import { getActionCostMultiplier, getStatGainMultiplier } from "./facilities.js?v=25";
+import { processRandomEvent } from "./events.js?v=25";
 
 function roundProbabilistic(value) {
   const floor = Math.floor(value);
@@ -99,12 +99,7 @@ function settleCompletedContract(member, contract, action) {
   if (action.earnsMoney) {
     member.workCount = (member.workCount || 0) + 1;
     if (action.id === "kohaku") member.kohakuCount = (member.kohakuCount || 0) + 1;
-    if (!member.periodWorkCounts) member.periodWorkCounts = {};
-    member.periodWorkCounts[action.id] = (member.periodWorkCounts[action.id] || 0) + months;
-    if (!member.seasonWorkCounts) member.seasonWorkCounts = {};
-    member.seasonWorkCounts[action.id] = (member.seasonWorkCounts[action.id] || 0) + months;
-    if (!member.yearWorkCounts) member.yearWorkCounts = {};
-    member.yearWorkCounts[action.id] = (member.yearWorkCounts[action.id] || 0) + months;
+    // 仕事月数は完了時一括ではなく月ごとに按分する（handleEndTurn側）
 
     const prog = member.actionProgress[action.id] || { lv: 1, exp: 0 };
     prog.exp += (cfg.expPerWork || 35) * months;
@@ -157,6 +152,13 @@ export function handleEndTurn() {
     if (member.activeContract) {
       const contract = member.activeContract;
       const action = actionMap.get(contract.actionId) || restAction;
+
+      // 月末（第4週終了時）に、その月の仕事月数を季節・年度へ按分
+      if (cal.week === 4 && action.earnsMoney) {
+        member.periodWorkCounts[action.id] = (member.periodWorkCounts[action.id] || 0) + 1;
+        member.seasonWorkCounts[action.id] = (member.seasonWorkCounts[action.id] || 0) + 1;
+        member.yearWorkCounts[action.id] = (member.yearWorkCounts[action.id] || 0) + 1;
+      }
 
       applyStaminaTick(member, action);
 
