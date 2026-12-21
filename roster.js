@@ -4,8 +4,8 @@ import {
   getMaxCapacity,
   updateAllViews,
   saveGame
-} from "./script.js?v=20";
-import { getRank } from "./audition.js?v=20";
+} from "./script.js?v=21";
+import { getRank } from "./audition.js?v=21";
 
 let editingMemberId = null;
 
@@ -329,6 +329,15 @@ export function bindRosterEvents() {
       const { acceptOfferId } = acceptBtn.dataset;
       const chosen = (member.offers || []).find((o) => o.offerId === acceptOfferId);
       if (!chosen) return;
+      const chosenAction = (state.data.actions || []).find((a) => a.id === chosen.actionId);
+      const fameNow = member.fame || 0;
+      if (chosenAction && (fameNow < (chosenAction.requiredFame || 0) || (chosenAction.maxFame != null && fameNow > chosenAction.maxFame))) {
+        member.offers = member.offers.filter((o) => o.offerId !== acceptOfferId);
+        saveGame();
+        openOfferModal(member);
+        updateAllViews();
+        return;
+      }
 
       member.activeContract = {
         actionId: chosen.actionId,

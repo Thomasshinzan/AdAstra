@@ -1,5 +1,5 @@
-import { state } from "./script.js?v=20";
-import { getActionCostMultiplier, getActionIncomeMultiplier } from "./facilities.js?v=20";
+import { state } from "./script.js?v=21";
+import { getActionCostMultiplier, getActionIncomeMultiplier } from "./facilities.js?v=21";
 
 function randomInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;

@@ -1,4 +1,4 @@
-import { state, formatYen } from "./script.js?v=20";
+import { state, formatYen } from "./script.js?v=21";
 
 const els = {
   eventModal: document.getElementById("eventModal"),
