@@ -1,10 +1,10 @@
-import { state, updateAllViews, saveGame, getCalendar } from "./script.js?v=18";
-import { calculateMemberSalary } from "./roster.js?v=18";
-import { refreshMemberOffers } from "./offers.js?v=18";
-import { processAwardsCeremony } from "./awards.js?v=18";
-import { checkAndProcessGraduations } from "./hall.js?v=18";
-import { getActionCostMultiplier, getStatGainMultiplier } from "./facilities.js?v=18";
-import { processRandomEvent } from "./events.js?v=18";
+import { state, updateAllViews, saveGame, getCalendar } from "./script.js?v=19";
+import { calculateMemberSalary } from "./roster.js?v=19";
+import { refreshMemberOffers } from "./offers.js?v=19";
+import { processAwardsCeremony } from "./awards.js?v=19";
+import { checkAndProcessGraduations } from "./hall.js?v=19";
+import { getActionCostMultiplier, getStatGainMultiplier } from "./facilities.js?v=19";
+import { processRandomEvent } from "./events.js?v=19";
 
 function roundProbabilistic(value) {
   const floor = Math.floor(value);
@@ -98,6 +98,7 @@ function settleCompletedContract(member, contract, action) {
 
   if (action.earnsMoney) {
     member.workCount = (member.workCount || 0) + 1;
+    if (action.id === "kohaku") member.kohakuCount = (member.kohakuCount || 0) + 1;
     if (!member.periodWorkCounts) member.periodWorkCounts = {};
     member.periodWorkCounts[action.id] = (member.periodWorkCounts[action.id] || 0) + months;
     if (!member.seasonWorkCounts) member.seasonWorkCounts = {};

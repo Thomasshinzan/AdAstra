@@ -1,4 +1,4 @@
-import { state, formatYen, getCalendar, SEASON_LABELS, calcIdolPower } from "./script.js?v=18";
+import { state, formatYen, getCalendar, SEASON_LABELS, calcIdolPower } from "./script.js?v=19";
 
 const RIVAL_AGENCIES = [
   "月影プロ",
@@ -79,9 +79,9 @@ function generateRivalName() {
 
 // ライバルの強さは期間で段階付け（季節 < 新人 < 年間）
 const RIVAL_TIERS = {
-  seasonal: { fame: [5, 18], sales: [30, 110], work: [1, 3] },
+  seasonal: { fame: [10, 30], sales: [60, 200], work: [2, 4] },
   rookie: { fame: [10, 35], sales: [60, 200], work: [1, 4] },
-  annual: { fame: [20, 65], sales: [120, 420], work: [2, 6] }
+  annual: { fame: [30, 90], sales: [200, 600], work: [3, 8] }
 };
 
 function createRivalMember(cat, tier) {
@@ -118,7 +118,7 @@ function createRivalMember(cat, tier) {
     periodFame: randomInt(range.fame[0], range.fame[1]),
     periodSales: randomInt(range.sales[0], range.sales[1]) * 10000,
     periodWorkCounts: workCounts,
-    idolPowerGain: randomInt(120, 280)
+    superScore: randomInt(250, 450)
   };
 }
 
@@ -167,7 +167,7 @@ function isEligible(member, ceremonyTurn) {
   return (member.debutTurn || 0) <= ceremonyTurn;
 }
 
-function playerEntrants(ceremonyTurn, period, fiscalYear, rookieOnly) {
+function playerEntrants(ceremonyTurn, period, fiscalYear, rookieOnly, cat) {
   const pool = Array.isArray(state.awardPool) ? state.awardPool : [];
   const candidates = [
     ...state.roster,
@@ -176,6 +176,10 @@ function playerEntrants(ceremonyTurn, period, fiscalYear, rookieOnly) {
   return candidates.filter((m) => {
     if (!isEligible(m, ceremonyTurn)) return false;
     if (rookieOnly && m.debutYear !== fiscalYear) return false;
+    if (cat) {
+      const wc = periodView(m, period).workCounts;
+      if (!(cat.actions || []).some((id) => (wc[id] || 0) > 0)) return false;
+    }
     return true;
   });
 }
@@ -270,7 +274,7 @@ export function processAwardsCeremony(ceremonyTurn) {
       prize: 200000,
       fameBonus: 5,
       isGrand: false,
-      entrants: [...playerEntrants(ceremonyTurn, "season", cal.year, false), ...rivals],
+      entrants: [...playerEntrants(ceremonyTurn, "season", cal.year, false, cat), ...rivals],
       scoreFn: (m) => calcCategoryScore(m, cat, "season"),
       period: "season",
       fiscalYear: cal.year,
@@ -320,7 +324,7 @@ export function processAwardsCeremony(ceremonyTurn) {
         prize: 300000,
         fameBonus: 8,
         isGrand: false,
-        entrants: [...playerEntrants(ceremonyTurn, "year", cal.year, true), ...rivals],
+        entrants: [...playerEntrants(ceremonyTurn, "year", cal.year, true, cat), ...rivals],
         scoreFn: (m) => calcCategoryScore(m, cat, "year"),
         period: "year",
         fiscalYear: cal.year,
@@ -354,7 +358,7 @@ export function processAwardsCeremony(ceremonyTurn) {
         prize: 800000,
         fameBonus: 20,
         isGrand: false,
-        entrants: [...playerEntrants(ceremonyTurn, "year", cal.year, false), ...rivals],
+        entrants: [...playerEntrants(ceremonyTurn, "year", cal.year, false, cat), ...rivals],
         scoreFn: (m) => calcCategoryScore(m, cat, "year"),
         period: "year",
         fiscalYear: cal.year,
@@ -379,13 +383,15 @@ export function processAwardsCeremony(ceremonyTurn) {
       }));
     }
     {
-      // スーパーアイドル大賞：年度のアイドル力増加分が最大
+      // スーパーアイドル大賞：アイドル力年度増加分 + 名声×0.5 + 紅白出場×50
       const rivals = Array.from({ length: rivalCount }, () => createRivalMember(null, "annual"));
       const players = playerEntrants(ceremonyTurn, "year", cal.year, false);
-      const gainOf = (m) => (m.isRival ? m.idolPowerGain : calcIdolPower(m) - (m.idolPowerYearStart || 0));
+      const gainOf = (m) => calcIdolPower(m) - (m.idolPowerYearStart || 0);
+      const superScoreOf = (m) => (m.isRival ? m.superScore : gainOf(m) + (m.fame || 0) * 0.5 + (m.kohakuCount || 0) * 50);
       const entrants = [...players, ...rivals];
-      const topGain = Math.max(...entrants.map(gainOf));
-      const topMember = entrants.find((m) => gainOf(m) === topGain);
+      const topScore = Math.max(...entrants.map(superScoreOf));
+      const topMember = entrants.find((m) => superScoreOf(m) === topScore);
+      const topGain = topMember && !topMember.isRival ? gainOf(topMember) : 0;
       results.push(judgeAward({
         key: "super",
         label: "スーパーアイドル大賞",
@@ -395,7 +401,7 @@ export function processAwardsCeremony(ceremonyTurn) {
         fameBonus: 100,
         isGrand: true,
         entrants,
-        scoreFn: gainOf,
+        scoreFn: superScoreOf,
         period: "year",
         fiscalYear: cal.year,
         ceremonyTurn,
