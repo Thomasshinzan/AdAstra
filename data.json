@@ -134,7 +134,8 @@
         "webAd",
         "fashionShow",
         "photoBook",
-        "cm"
+        "cm",
+        "gravureShoot"
       ]
     },
     {
@@ -352,7 +353,7 @@
       "id": "photographer",
       "label": "専属カメラマン",
       "cost": 13200000,
-      "desc": "雑誌モデル・写真集撮影・雑誌連載の名声値上昇 +10%",
+      "desc": "雑誌モデル・写真集撮影・グラビア撮影・雑誌連載の名声値上昇 +10%",
       "effects": {
         "statGainBonus": {
           "magModel": {
@@ -362,6 +363,9 @@
             "fame": 0.1
           },
           "magazineColumn": {
+            "fame": 0.1
+          },
+          "gravureShoot": {
             "fame": 0.1
           }
         }
@@ -640,7 +644,7 @@
         "stamina": -1
       },
       "desc": "容姿+ / 名声+ / 体力-",
-      "maxFame": 150
+      "maxFame": 300
     },
     {
       "id": "radio",
@@ -833,8 +837,7 @@
         "fame": 1,
         "stamina": -1
       },
-      "desc": "[名声30] 容姿++ / 名声+ / 体力-",
-      "maxFame": 500
+      "desc": "[名声30] 容姿++ / 名声+ / 体力-"
     },
     {
       "id": "drama",
@@ -864,20 +867,19 @@
       "requiredFame": 70,
       "earnsMoney": true,
       "funds": 2,
-      "minMonths": 1,
-      "maxMonths": 2,
+      "minMonths": 2,
+      "maxMonths": 3,
       "baseWeight": 13,
       "statWeights": {
         "looks": 0.5,
         "personality": 0.2
       },
       "effects": {
-        "looks": 1,
+        "looks": 2,
         "fame": 2,
         "stamina": -1
       },
-      "desc": "[名声70] 容姿+ / 名声++ / 体力-",
-      "maxFame": 500
+      "desc": "[名声70] 容姿++ / 名声++ / 体力-"
     },
     {
       "id": "movie",
@@ -1119,6 +1121,26 @@
         "fame": 3
       },
       "desc": "[名声500] 歌唱++ / ダンス++ / 名声+++ / 体力--"
+    },
+    {
+      "id": "gravureShoot",
+      "label": "グラビア撮影",
+      "category": "request",
+      "requiredFame": 30,
+      "earnsMoney": true,
+      "funds": 1,
+      "minMonths": 1,
+      "maxMonths": 2,
+      "baseWeight": 14,
+      "statWeights": {
+        "looks": 0.5
+      },
+      "effects": {
+        "looks": 2,
+        "fame": 1,
+        "stamina": -1
+      },
+      "desc": "[名声30] 容姿++ / 名声+ / 体力-"
     }
   ],
   "surnamesTop100": [

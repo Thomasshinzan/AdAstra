@@ -1,4 +1,4 @@
-import { state, formatYen, getCalendar, SEASON_LABELS, calcIdolPower } from "./script.js?v=23";
+import { state, formatYen, getCalendar, SEASON_LABELS, calcIdolPower } from "./script.js?v=24";
 
 const RIVAL_AGENCIES = [
   "月影プロ",
@@ -79,9 +79,9 @@ function generateRivalName() {
 
 // ライバルの強さは期間で段階付け（季節 < 新人 < 年間）
 const RIVAL_TIERS = {
-  seasonal: { fame: [10, 30], sales: [60, 200], work: [2, 4] },
+  seasonal: { fame: [10, 30], sales: [60, 200], work: [2, 3] },
   rookie: { fame: [10, 35], sales: [60, 200], work: [1, 4] },
-  annual: { fame: [30, 90], sales: [200, 600], work: [3, 8] }
+  annual: { fame: [30, 90], sales: [200, 600], work: [3, 6] }
 };
 
 function createRivalMember(cat, tier) {
@@ -147,8 +147,11 @@ function periodView(member, period) {
 
 function calcCategoryScore(member, cat, period) {
   let score = 0;
-  for (const statKey of cat.stats || []) {
-    score += (member.stats?.[statKey] || 0) * 10;
+  const statKeys = cat.stats || [];
+  if (statKeys.length > 0) {
+    // 2能力部門（音楽・バラエティ）も1能力部門と釣り合うよう平均で計算
+    const statSum = statKeys.reduce((sum, k) => sum + (member.stats?.[k] || 0), 0);
+    score += (statSum / statKeys.length) * 10;
   }
   const workCounts = periodView(member, period).workCounts;
   for (const actId of cat.actions || []) {
