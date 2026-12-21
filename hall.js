@@ -1,5 +1,5 @@
-import { state, formatYen, formatCalendar } from "./script.js?v=22";
-import { getRank } from "./audition.js?v=22";
+import { state, formatYen, formatCalendar } from "./script.js?v=23";
+import { getRank } from "./audition.js?v=23";
 
 const els = {
   hallCountBadge: document.getElementById("hallCountBadge"),
@@ -26,7 +26,16 @@ export function checkAndProcessGraduations(currentTurn) {
       }
     }
 
-    if (triggeredKey) {
+    const ageGraduation = (member.age || 0) >= 30;
+    if (triggeredKey || ageGraduation) {
+      if (!triggeredKey) {
+        // 30歳での独立は一番高い能力の進路にする
+        let bestVal = -1;
+        for (const def of state.data.statDefs) {
+          const val = member.stats?.[def.key] ?? 0;
+          if (val > bestVal) { bestVal = val; triggeredKey = def.key; }
+        }
+      }
       const career = careerMap[triggeredKey] || "フリータレントとして独立";
       const record = {
         id: member.id,
@@ -124,7 +133,7 @@ export function renderHallOfFame() {
   if (list.length === 0) {
     const empty = document.createElement("li");
     empty.className = "empty-state";
-    empty.textContent = "まだ卒業・独立したアイドルはいません。いずれかの能力を300まで伸ばすと記録されます。";
+    empty.textContent = "まだ卒業・独立したアイドルはいません。いずれかの能力を300まで伸ばすか、30歳になると記録されます。";
     els.hallList.appendChild(empty);
     return;
   }
