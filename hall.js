@@ -1,5 +1,5 @@
-import { state, formatYen, formatCalendar } from "./script.js?v=21";
-import { getRank } from "./audition.js?v=21";
+import { state, formatYen, formatCalendar } from "./script.js?v=22";
+import { getRank } from "./audition.js?v=22";
 
 const els = {
   hallCountBadge: document.getElementById("hallCountBadge"),
