@@ -1,10 +1,10 @@
-import { state, updateAllViews, saveGame } from "./script.js?v=16";
-import { calculateMemberSalary } from "./roster.js?v=16";
-import { refreshMemberOffers } from "./offers.js?v=16";
-import { processAwardsCeremony } from "./awards.js?v=16";
-import { checkAndProcessGraduations } from "./hall.js?v=16";
-import { getActionCostMultiplier, getStatGainMultiplier } from "./facilities.js?v=16";
-import { processRandomEvent } from "./events.js?v=16";
+import { state, updateAllViews, saveGame, getCalendar } from "./script.js?v=17";
+import { calculateMemberSalary } from "./roster.js?v=17";
+import { refreshMemberOffers } from "./offers.js?v=17";
+import { processAwardsCeremony } from "./awards.js?v=17";
+import { checkAndProcessGraduations } from "./hall.js?v=17";
+import { getActionCostMultiplier, getStatGainMultiplier } from "./facilities.js?v=17";
+import { processRandomEvent } from "./events.js?v=17";
 
 function roundProbabilistic(value) {
   const floor = Math.floor(value);
@@ -58,6 +58,8 @@ function applyActionEffects(member, action, scaleMultiplier = 1) {
       member.fame = nextFame;
       if (gained > 0) {
         member.periodFame = (member.periodFame || 0) + gained;
+        member.seasonFame = (member.seasonFame || 0) + gained;
+        member.yearFame = (member.yearFame || 0) + gained;
       }
     } else if (member.stats && key in member.stats) {
       member.stats[key] = Math.max(0, Math.min(maxStat, member.stats[key] + scaled));
@@ -89,12 +91,19 @@ function settleCompletedContract(member, contract, action) {
     if (moneyAmount > 0) {
       member.totalSales = (member.totalSales || 0) + moneyAmount;
       member.periodSales = (member.periodSales || 0) + moneyAmount;
+      member.seasonSales = (member.seasonSales || 0) + moneyAmount;
+      member.yearSales = (member.yearSales || 0) + moneyAmount;
     }
   }
 
   if (action.earnsMoney) {
+    member.workCount = (member.workCount || 0) + 1;
     if (!member.periodWorkCounts) member.periodWorkCounts = {};
     member.periodWorkCounts[action.id] = (member.periodWorkCounts[action.id] || 0) + months;
+    if (!member.seasonWorkCounts) member.seasonWorkCounts = {};
+    member.seasonWorkCounts[action.id] = (member.seasonWorkCounts[action.id] || 0) + months;
+    if (!member.yearWorkCounts) member.yearWorkCounts = {};
+    member.yearWorkCounts[action.id] = (member.yearWorkCounts[action.id] || 0) + months;
 
     const prog = member.actionProgress[action.id] || { lv: 1, exp: 0 };
     prog.exp += (cfg.expPerWork || 35) * months;
@@ -118,10 +127,11 @@ export function handleEndTurn() {
   const cfg = state.data.gameConfig;
   const maxStamina = cfg.maxStamina || 100;
   const autoRestThreshold = cfg.autoRestThreshold ?? 10;
-  const turnsPerYear = cfg.turnsPerYear || 48;
-  const awardInterval = cfg.awardIntervalTurns || 60;
-  const isBirthdayTurn = state.turn % turnsPerYear === 0;
-  const isAwardTurn = state.turn % awardInterval === 0;
+  const cal = getCalendar(state.turn);
+  // 加齢は3月第1週のターン終了時（デビュー年度の子は除く）
+  const isBirthdayTurn = cal.month === 3 && cal.week === 1;
+  // 賞レースは季節末（5・8・11・2月の第4週）終了時。2月は年間賞も同時
+  const isAwardTurn = cal.week === 4 && [5, 8, 11, 2].includes(cal.month);
   const actionMap = new Map(state.data.actions.map((a) => [a.id, a]));
   const restAction = actionMap.get("rest");
 
@@ -134,6 +144,14 @@ export function handleEndTurn() {
     if (typeof member.periodFame !== "number") member.periodFame = 0;
     if (typeof member.periodSales !== "number") member.periodSales = 0;
     if (!member.periodWorkCounts) member.periodWorkCounts = {};
+    if (typeof member.seasonFame !== "number") member.seasonFame = 0;
+    if (typeof member.seasonSales !== "number") member.seasonSales = 0;
+    if (!member.seasonWorkCounts) member.seasonWorkCounts = {};
+    if (typeof member.yearFame !== "number") member.yearFame = 0;
+    if (typeof member.yearSales !== "number") member.yearSales = 0;
+    if (!member.yearWorkCounts) member.yearWorkCounts = {};
+    if (typeof member.workCount !== "number") member.workCount = 0;
+    if (typeof member.eventBonus !== "number") member.eventBonus = 0;
 
     if (member.activeContract) {
       const contract = member.activeContract;
@@ -159,7 +177,7 @@ export function handleEndTurn() {
       processIdleRestTurn(member, restAction);
     }
 
-    if (isBirthdayTurn) {
+    if (isBirthdayTurn && (member.debutYear || 0) < cal.year) {
       member.age = (member.age || 15) + 1;
     }
 
@@ -167,13 +185,9 @@ export function handleEndTurn() {
     refreshMemberOffers(member, false);
   }
 
-  if (state.turn % cfg.salaryIntervalTurns === 0 && state.roster.length > 0) {
+  if (cal.week === 4 && state.roster.length > 0) {
     const salaryPaid = state.roster.reduce((sum, m) => sum + (m.salary || 0), 0);
     state.funds -= salaryPaid;
-  }
-
-  if (isAwardTurn && state.roster.length > 0) {
-    processAwardsCeremony(state.turn);
   }
 
   if (state.roster.length > 0) {
@@ -182,6 +196,10 @@ export function handleEndTurn() {
 
   if (state.roster.length > 0) {
     checkAndProcessGraduations(state.turn);
+  }
+
+  if (isAwardTurn) {
+    processAwardsCeremony(state.turn);
   }
 
   state.turn += 1;

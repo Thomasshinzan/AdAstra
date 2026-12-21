@@ -1,5 +1,5 @@
-import { state, formatYen } from "./script.js?v=16";
-import { getRank } from "./audition.js?v=16";
+import { state, formatYen, formatCalendar } from "./script.js?v=17";
+import { getRank } from "./audition.js?v=17";
 
 const els = {
   hallCountBadge: document.getElementById("hallCountBadge"),
@@ -43,6 +43,30 @@ export function checkAndProcessGraduations(currentTurn) {
       if (!Array.isArray(state.alumni)) state.alumni = [];
       state.alumni.unshift(record);
       graduated.push(record);
+      // 卒業した季節・年度の賞レース資格を残す
+      if (!Array.isArray(state.awardPool)) state.awardPool = [];
+      state.awardPool.push({
+        id: member.id,
+        name: member.name,
+        graduated: true,
+        eligibleSeason: true,
+        eligibleYear: true,
+        stats: { ...(member.stats || {}) },
+        fame: member.fame || 0,
+        totalSales: member.totalSales || 0,
+        workCount: member.workCount || 0,
+        eventBonus: member.eventBonus || 0,
+        idolPowerYearStart: member.idolPowerYearStart || 0,
+        debutYear: member.debutYear || 0,
+        debutTurn: member.debutTurn || 0,
+        seasonFame: member.seasonFame || 0,
+        seasonSales: member.seasonSales || 0,
+        seasonWorkCounts: { ...(member.seasonWorkCounts || {}) },
+        yearFame: member.yearFame || 0,
+        yearSales: member.yearSales || 0,
+        yearWorkCounts: { ...(member.yearWorkCounts || {}) },
+        awards: []
+      });
     } else {
       remaining.push(member);
     }
@@ -57,7 +81,7 @@ export function checkAndProcessGraduations(currentTurn) {
 function renderGradModal(currentTurn, records) {
   if (!els.gradModal || !els.gradModalList) return;
 
-  els.gradModalSub.textContent = `TURN ${currentTurn}・卒業＆独立`;
+  els.gradModalSub.textContent = `${formatCalendar(currentTurn)}・卒業＆独立`;
   els.gradModalList.innerHTML = "";
 
   for (const rec of records) {
@@ -166,7 +190,7 @@ export function renderHallOfFame() {
       for (const a of awards) {
         const badge = document.createElement("span");
         badge.className = `award-mini-badge${a.isGrand ? " is-grand" : ""}`;
-        badge.textContent = `第${a.edition}回 ${a.label}`;
+        badge.textContent = a.label;
         awardsBox.appendChild(badge);
       }
     }

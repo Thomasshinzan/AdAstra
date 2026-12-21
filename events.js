@@ -1,4 +1,4 @@
-import { state, formatYen } from "./script.js?v=16";
+import { state, formatYen } from "./script.js?v=17";
 
 const els = {
   eventModal: document.getElementById("eventModal"),
@@ -33,6 +33,8 @@ export function processRandomEvent(currentTurn) {
     target.fame = next;
     if (fx.fame > 0) {
       target.periodFame = (target.periodFame || 0) + (next - prev);
+      target.seasonFame = (target.seasonFame || 0) + (next - prev);
+      target.yearFame = (target.yearFame || 0) + (next - prev);
       notes.push(`名声 +${fx.fame}`);
     } else {
       notes.push(`名声 ${fx.fame}`);
@@ -44,6 +46,8 @@ export function processRandomEvent(currentTurn) {
     if (fx.funds > 0) {
       target.totalSales = (target.totalSales || 0) + fx.funds;
       target.periodSales = (target.periodSales || 0) + fx.funds;
+      target.seasonSales = (target.seasonSales || 0) + fx.funds;
+      target.yearSales = (target.yearSales || 0) + fx.funds;
       notes.push(`資金 +${formatYen(fx.funds)}`);
     } else {
       notes.push(`資金 ${formatYen(fx.funds)}`);
@@ -74,6 +78,7 @@ export function processRandomEvent(currentTurn) {
     notes.push(`体力 ${sign}${fx.stamina}`);
   }
 
+  target.eventBonus = (target.eventBonus || 0) + (ev.type === "positive" ? 20 : -20);
   renderEventModal(currentTurn, target, ev, notes);
 }
 

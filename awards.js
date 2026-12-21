@@ -1,4 +1,4 @@
-import { state, formatYen } from "./script.js?v=16";
+import { state, formatYen, getCalendar, SEASON_LABELS, calcIdolPower } from "./script.js?v=17";
 
 const RIVAL_AGENCIES = [
   "月影プロ",
@@ -9,11 +9,53 @@ const RIVAL_AGENCIES = [
   "白鳥企画"
 ];
 
+const SEASONS = ["spring", "summer", "autumn", "winter"];
+
+// 部門賞の定義は data.json の awards（grandPrix 以外）を流用する
+function categoryDefs() {
+  const list = Array.isArray(state.data?.awards) ? state.data.awards : [];
+  return list.filter((a) => a.type === "statWork");
+}
+
+// トロフィー31種の定義（季節賞20 + 新人賞5 + 年間グランプリ5 + スーパーアイドル大賞1）
+export function getTrophyDefs() {
+  const cats = categoryDefs();
+  const defs = [];
+  for (const season of SEASONS) {
+    for (const cat of cats) {
+      defs.push({
+        key: `season_${season}_${cat.id}`,
+        group: "季節賞",
+        label: `${SEASON_LABELS[season]} ${cat.label}`
+      });
+    }
+    defs.push({
+      key: `season_${season}_grand`,
+      group: "季節賞",
+      label: `${SEASON_LABELS[season]}の大賞`
+    });
+  }
+  for (const cat of cats) {
+    defs.push({ key: `rookie_${cat.id}`, group: "新人賞", label: `新人 ${cat.label}` });
+  }
+  defs.push({ key: "rookie_grand", group: "新人賞", label: "新人大賞" });
+  for (const cat of cats) {
+    defs.push({ key: `annual_${cat.id}`, group: "年間グランプリ", label: `年間 ${cat.label}` });
+  }
+  defs.push({ key: "annual_grand", group: "年間グランプリ", label: "年間グランプリ大賞" });
+  defs.push({ key: "super", group: "スーパーアイドル大賞", label: "スーパーアイドル大賞" });
+  return defs;
+}
+
 const els = {
   awardModal: document.getElementById("awardModal"),
   awardModalSub: document.getElementById("awardModalSub"),
+  awardModalTitle: document.getElementById("awardModalTitle"),
   awardModalList: document.getElementById("awardModalList"),
-  closeAwardModalBtn: document.getElementById("closeAwardModalBtn")
+  closeAwardModalBtn: document.getElementById("closeAwardModalBtn"),
+  trophyCountBadge: document.getElementById("trophyCountBadge"),
+  trophyCompleteMsg: document.getElementById("trophyCompleteMsg"),
+  trophyList: document.getElementById("trophyList")
 };
 
 function randomInt(min, max) {
@@ -35,30 +77,35 @@ function generateRivalName() {
   return `${surname} ${given}`;
 }
 
-function createRivalMember(award) {
-  const maxStat = state.data.gameConfig.maxStat || 200;
+// ライバルの強さは期間で段階付け（季節 < 新人 < 年間）
+const RIVAL_TIERS = {
+  seasonal: { fame: [5, 18], sales: [30, 110], work: [1, 3] },
+  rookie: { fame: [10, 35], sales: [60, 200], work: [1, 4] },
+  annual: { fame: [20, 65], sales: [120, 420], work: [2, 6] }
+};
+
+function createRivalMember(cat, tier) {
+  const maxStat = state.data.gameConfig.maxStat || 300;
+  const range = RIVAL_TIERS[tier] || RIVAL_TIERS.annual;
   const stats = {};
 
   for (const def of state.data.statDefs || []) {
     stats[def.key] = randomInt(100, 160);
   }
-
-  // 部門賞の対象ステータスに特化ボーナス（上限200）
-  if (Array.isArray(award.stats)) {
-    for (const statKey of award.stats) {
+  if (cat && Array.isArray(cat.stats)) {
+    for (const statKey of cat.stats) {
       if (statKey in stats) {
         stats[statKey] = Math.min(maxStat, stats[statKey] + randomInt(15, 35));
       }
     }
   }
 
-  // 部門賞の対象仕事月数（固定レンジ・インフレなし）
-  const periodWorkCounts = {};
-  if (Array.isArray(award.actions) && award.actions.length > 0) {
-    let totalMonths = randomInt(2, 6);
+  const workCounts = {};
+  if (cat && Array.isArray(cat.actions) && cat.actions.length > 0) {
+    let totalMonths = randomInt(range.work[0], range.work[1]);
     while (totalMonths > 0) {
-      const actId = pickRandom(award.actions);
-      periodWorkCounts[actId] = (periodWorkCounts[actId] || 0) + 1;
+      const actId = pickRandom(cat.actions);
+      workCounts[actId] = (workCounts[actId] || 0) + 1;
       totalMonths -= 1;
     }
   }
@@ -68,111 +115,330 @@ function createRivalMember(award) {
     agency: pickRandom(RIVAL_AGENCIES),
     isRival: true,
     stats,
-    periodFame: randomInt(20, 65),
-    periodSales: randomInt(120, 420) * 10000,
-    periodWorkCounts
+    periodFame: randomInt(range.fame[0], range.fame[1]),
+    periodSales: randomInt(range.sales[0], range.sales[1]) * 10000,
+    periodWorkCounts: workCounts,
+    idolPowerGain: randomInt(120, 280)
   };
 }
 
-function calcAwardScore(member, award) {
-  if (award.type === "grand") {
-    const pFame = member.periodFame || 0;
-    const pSales = member.periodSales || 0;
-    return pFame * 1000 + Math.floor(pSales / 10000);
+// 期間集計を賞判定用に正規化する（season / year）
+function periodView(member, period) {
+  if (member.isRival) {
+    return {
+      fame: member.periodFame || 0,
+      sales: member.periodSales || 0,
+      workCounts: member.periodWorkCounts || {}
+    };
   }
+  if (period === "season") {
+    return {
+      fame: member.seasonFame || 0,
+      sales: member.seasonSales || 0,
+      workCounts: member.seasonWorkCounts || {}
+    };
+  }
+  return {
+    fame: member.yearFame || 0,
+    sales: member.yearSales || 0,
+    workCounts: member.yearWorkCounts || {}
+  };
+}
 
+function calcCategoryScore(member, cat, period) {
   let score = 0;
-  for (const statKey of award.stats || []) {
+  for (const statKey of cat.stats || []) {
     score += (member.stats?.[statKey] || 0) * 10;
   }
-
-  const workCounts = member.periodWorkCounts || {};
-  for (const actId of award.actions || []) {
+  const workCounts = periodView(member, period).workCounts;
+  for (const actId of cat.actions || []) {
     score += (workCounts[actId] || 0) * 500;
   }
-
   return score;
 }
 
-export function processAwardsCeremony(ceremonyTurn) {
-  const awardsList = Array.isArray(state.data.awards) ? state.data.awards : [];
-  if (state.roster.length === 0 || awardsList.length === 0) return;
+function calcGrandScore(member, period) {
+  const view = periodView(member, period);
+  return view.fame * 1000 + Math.floor(view.sales / 10000);
+}
 
-  const edition = Math.max(1, Math.floor(ceremonyTurn / (state.data.gameConfig.awardIntervalTurns || 60)));
-  const rivalCount = state.roster.length;
-  const results = [];
+function isEligible(member, ceremonyTurn) {
+  // デビュー前（契約直後の2月表彰など）は対象外
+  return (member.debutTurn || 0) <= ceremonyTurn;
+}
 
-  for (const award of awardsList) {
-    const rivals = Array.from({ length: rivalCount }, () => createRivalMember(award));
-    const entrants = [...state.roster, ...rivals].map((member) => ({
-      member,
-      score: calcAwardScore(member, award)
-    }));
+function playerEntrants(ceremonyTurn, period, fiscalYear, rookieOnly) {
+  const pool = Array.isArray(state.awardPool) ? state.awardPool : [];
+  const candidates = [
+    ...state.roster,
+    ...pool.filter((m) => (period === "season" ? m.eligibleSeason : m.eligibleYear))
+  ];
+  return candidates.filter((m) => {
+    if (!isEligible(m, ceremonyTurn)) return false;
+    if (rookieOnly && m.debutYear !== fiscalYear) return false;
+    return true;
+  });
+}
 
-    entrants.sort((a, b) => b.score - a.score);
-    const topEntry = entrants[0];
-    const winner = topEntry.member;
-    const isPlayerWin = !winner.isRival;
+function judgeAward({ key, label, fullLabel, section, prize, fameBonus, isGrand, entrants, scoreFn, period, fiscalYear, ceremonyTurn, superInfo }) {
+  const scored = entrants.map((member) => ({ member, score: scoreFn(member) }));
+  scored.sort((a, b) => b.score - a.score);
+  const top = scored[0];
+  const winner = top.member;
+  const isPlayerWin = !winner.isRival;
 
-    let playerBestRank = -1;
-    let playerBestEntry = null;
-    for (let i = 0; i < entrants.length; i++) {
-      if (!entrants[i].member.isRival) {
-        playerBestRank = i + 1;
-        playerBestEntry = entrants[i];
-        break;
+  let playerBest = null;
+  for (let i = 0; i < scored.length; i++) {
+    if (!scored[i].member.isRival) {
+      playerBest = { entry: scored[i], rank: i + 1 };
+      break;
+    }
+  }
+
+  if (isPlayerWin) {
+    const awardRecord = {
+      turn: ceremonyTurn,
+      label: fullLabel,
+      isGrand: Boolean(isGrand)
+    };
+    if (!Array.isArray(winner.awards)) winner.awards = [];
+    winner.awards.push(awardRecord);
+
+    // 卒業済み（プール）の受賞は名鑑側の受賞歴にも反映する
+    if (winner.graduated) {
+      const rec = (state.alumni || []).find((a) => String(a.id) === String(winner.id));
+      if (rec) {
+        if (!Array.isArray(rec.awards)) rec.awards = [];
+        rec.awards.push(awardRecord);
       }
     }
 
-    if (isPlayerWin) {
-      if (!Array.isArray(winner.awards)) winner.awards = [];
-      winner.awards.push({
-        edition,
-        turn: ceremonyTurn,
-        label: award.label,
-        isGrand: award.id === "grandPrix"
-      });
-
-      winner.fame = (winner.fame || 0) + (award.fameBonus || 0);
-      winner.totalSales = (winner.totalSales || 0) + (award.prize || 0);
-      state.funds += award.prize || 0;
+    state.funds += prize;
+    if (!winner.graduated) {
+      winner.fame = (winner.fame || 0) + fameBonus;
+      winner.totalSales = (winner.totalSales || 0) + prize;
     }
 
-    results.push({
-      label: award.label,
-      isGrand: award.id === "grandPrix",
-      isPlayerWin,
-      winnerName: winner.name,
-      winnerAgency: winner.isRival ? winner.agency : "自社",
-      winnerScore: topEntry.score,
-      prize: award.prize || 0,
-      fameBonus: award.fameBonus || 0,
-      periodFame: winner.periodFame || 0,
-      periodSales: winner.periodSales || 0,
-      playerBestName: playerBestEntry ? playerBestEntry.member.name : "",
-      playerBestRank,
-      scoreDiff: playerBestEntry ? Math.max(0, topEntry.score - playerBestEntry.score) : 0
-    });
+    if (!state.trophies || typeof state.trophies !== "object") state.trophies = {};
+    if (!state.trophies[key]) {
+      state.trophies[key] = {
+        name: winner.name,
+        year: fiscalYear,
+        ...(superInfo ? { idolPower: superInfo.idolPower, gain: superInfo.gain } : {})
+      };
+    }
   }
 
-  // 次の60ターン向けに期間集計をリセット
-  for (const member of state.roster) {
-    member.periodFame = 0;
-    member.periodSales = 0;
-    member.periodWorkCounts = {};
-  }
-
-  renderAwardModal(ceremonyTurn, results);
+  const view = periodView(winner, period);
+  return {
+    section,
+    label,
+    isGrand: Boolean(isGrand),
+    isPlayerWin,
+    winnerName: winner.name,
+    winnerAgency: winner.isRival ? winner.agency : "自社",
+    prize,
+    fameBonus,
+    periodFame: view.fame,
+    periodSales: view.sales,
+    playerBestName: playerBest ? playerBest.entry.member.name : "",
+    playerBestRank: playerBest ? playerBest.rank : -1,
+    scoreDiff: playerBest ? Math.max(0, top.score - playerBest.entry.score) : 0
+  };
 }
 
-function renderAwardModal(ceremonyTurn, results) {
+// 季節賞（5種）または年間賞（11種）を判定して結果リストを返す
+export function processAwardsCeremony(ceremonyTurn) {
+  const cal = getCalendar(ceremonyTurn);
+  const cats = categoryDefs();
+  if (cats.length === 0) return;
+
+  const rivalCount = Math.max(3, state.roster.length);
+  const isFebruary = cal.month === 2;
+  const results = [];
+  const seasonLabel = cal.seasonLabel;
+
+  // --- 季節賞 ---
+  const seasonSection = `${seasonLabel}の季節賞`;
+  for (const cat of cats) {
+    const rivals = Array.from({ length: rivalCount }, () => createRivalMember(cat, "seasonal"));
+    results.push(judgeAward({
+      key: `season_${cal.season}_${cat.id}`,
+      label: `${seasonLabel} ${cat.label}`,
+      fullLabel: `${cal.year}年目 ${seasonLabel} ${cat.label}`,
+      section: seasonSection,
+      prize: 200000,
+      fameBonus: 5,
+      isGrand: false,
+      entrants: [...playerEntrants(ceremonyTurn, "season", cal.year, false), ...rivals],
+      scoreFn: (m) => calcCategoryScore(m, cat, "season"),
+      period: "season",
+      fiscalYear: cal.year,
+      ceremonyTurn
+    }));
+  }
+  {
+    const rivals = Array.from({ length: rivalCount }, () => createRivalMember(null, "seasonal"));
+    results.push(judgeAward({
+      key: `season_${cal.season}_grand`,
+      label: `${seasonLabel}の大賞`,
+      fullLabel: `${cal.year}年目 ${seasonLabel}の大賞`,
+      section: seasonSection,
+      prize: 500000,
+      fameBonus: 10,
+      isGrand: true,
+      entrants: [...playerEntrants(ceremonyTurn, "season", cal.year, false), ...rivals],
+      scoreFn: (m) => calcGrandScore(m, "season"),
+      period: "season",
+      fiscalYear: cal.year,
+      ceremonyTurn
+    }));
+  }
+
+  // 季節集計をリセット（卒業プールは季節資格を失効）
+  for (const member of state.roster) {
+    member.seasonFame = 0;
+    member.seasonSales = 0;
+    member.seasonWorkCounts = {};
+  }
+  for (const member of state.awardPool || []) {
+    member.seasonFame = 0;
+    member.seasonSales = 0;
+    member.seasonWorkCounts = {};
+    member.eligibleSeason = false;
+  }
+
+  // --- 年間賞（2月のみ、冬の季節賞と同時） ---
+  if (isFebruary) {
+    for (const cat of cats) {
+      const rivals = Array.from({ length: rivalCount }, () => createRivalMember(cat, "rookie"));
+      results.push(judgeAward({
+        key: `rookie_${cat.id}`,
+        label: `新人 ${cat.label}`,
+        fullLabel: `${cal.year}年目 新人 ${cat.label}`,
+        section: "新人賞",
+        prize: 300000,
+        fameBonus: 8,
+        isGrand: false,
+        entrants: [...playerEntrants(ceremonyTurn, "year", cal.year, true), ...rivals],
+        scoreFn: (m) => calcCategoryScore(m, cat, "year"),
+        period: "year",
+        fiscalYear: cal.year,
+        ceremonyTurn
+      }));
+    }
+    {
+      const rivals = Array.from({ length: rivalCount }, () => createRivalMember(null, "rookie"));
+      results.push(judgeAward({
+        key: "rookie_grand",
+        label: "新人大賞",
+        fullLabel: `${cal.year}年目 新人大賞`,
+        section: "新人賞",
+        prize: 800000,
+        fameBonus: 15,
+        isGrand: true,
+        entrants: [...playerEntrants(ceremonyTurn, "year", cal.year, true), ...rivals],
+        scoreFn: (m) => calcGrandScore(m, "year"),
+        period: "year",
+        fiscalYear: cal.year,
+        ceremonyTurn
+      }));
+    }
+    for (const cat of cats) {
+      const rivals = Array.from({ length: rivalCount }, () => createRivalMember(cat, "annual"));
+      results.push(judgeAward({
+        key: `annual_${cat.id}`,
+        label: `年間 ${cat.label}`,
+        fullLabel: `${cal.year}年目 年間 ${cat.label}`,
+        section: "年間グランプリ",
+        prize: 800000,
+        fameBonus: 20,
+        isGrand: false,
+        entrants: [...playerEntrants(ceremonyTurn, "year", cal.year, false), ...rivals],
+        scoreFn: (m) => calcCategoryScore(m, cat, "year"),
+        period: "year",
+        fiscalYear: cal.year,
+        ceremonyTurn
+      }));
+    }
+    {
+      const rivals = Array.from({ length: rivalCount }, () => createRivalMember(null, "annual"));
+      results.push(judgeAward({
+        key: "annual_grand",
+        label: "年間グランプリ大賞",
+        fullLabel: `${cal.year}年目 年間グランプリ大賞`,
+        section: "年間グランプリ",
+        prize: 3000000,
+        fameBonus: 50,
+        isGrand: true,
+        entrants: [...playerEntrants(ceremonyTurn, "year", cal.year, false), ...rivals],
+        scoreFn: (m) => calcGrandScore(m, "year"),
+        period: "year",
+        fiscalYear: cal.year,
+        ceremonyTurn
+      }));
+    }
+    {
+      // スーパーアイドル大賞：年度のアイドル力増加分が最大
+      const rivals = Array.from({ length: rivalCount }, () => createRivalMember(null, "annual"));
+      const players = playerEntrants(ceremonyTurn, "year", cal.year, false);
+      const gainOf = (m) => (m.isRival ? m.idolPowerGain : calcIdolPower(m) - (m.idolPowerYearStart || 0));
+      const entrants = [...players, ...rivals];
+      const topGain = Math.max(...entrants.map(gainOf));
+      const topMember = entrants.find((m) => gainOf(m) === topGain);
+      results.push(judgeAward({
+        key: "super",
+        label: "スーパーアイドル大賞",
+        fullLabel: `${cal.year}年目 スーパーアイドル大賞`,
+        section: "スーパーアイドル大賞",
+        prize: 5000000,
+        fameBonus: 100,
+        isGrand: true,
+        entrants,
+        scoreFn: gainOf,
+        period: "year",
+        fiscalYear: cal.year,
+        ceremonyTurn,
+        superInfo: topMember && !topMember.isRival
+          ? { idolPower: calcIdolPower(topMember), gain: topGain }
+          : null
+      }));
+    }
+
+    // 年間集計をリセットし、卒業プールを空に、翌年度のアイドル力基準を更新
+    for (const member of state.roster) {
+      member.yearFame = 0;
+      member.yearSales = 0;
+      member.yearWorkCounts = {};
+      member.idolPowerYearStart = calcIdolPower(member);
+    }
+    state.awardPool = [];
+  }
+
+  renderAwardModal(cal, results, isFebruary);
+}
+
+function renderAwardModal(cal, results, isFebruary) {
   if (!els.awardModal || !els.awardModalList) return;
 
-  const edition = Math.max(1, Math.floor(ceremonyTurn / (state.data.gameConfig.awardIntervalTurns || 60)));
-  els.awardModalSub.textContent = `第${edition}回（TURN ${ceremonyTurn}）`;
+  els.awardModalSub.textContent = isFebruary
+    ? `${cal.year}年目 冬・年間表彰`
+    : `${cal.year}年目 ${cal.seasonLabel}の賞レース`;
+  if (els.awardModalTitle) {
+    els.awardModalTitle.textContent = isFebruary ? "冬の季節賞・年間表彰発表" : `${cal.seasonLabel}の季節賞発表`;
+  }
   els.awardModalList.innerHTML = "";
 
+  let currentSection = null;
   for (const r of results) {
+    if (r.section !== currentSection) {
+      currentSection = r.section;
+      const heading = document.createElement("li");
+      heading.className = "award-section-heading";
+      heading.textContent = currentSection;
+      els.awardModalList.appendChild(heading);
+    }
+
     const li = document.createElement("li");
     li.className = `award-result-item${r.isGrand ? " is-grand" : ""}`;
 
@@ -198,8 +464,10 @@ function renderAwardModal(ceremonyTurn, results) {
       detail.textContent = r.isGrand
         ? `${rewardText}（期間名声+${r.periodFame} / 売上${formatYen(r.periodSales)}）`
         : rewardText;
-    } else {
+    } else if (r.playerBestName) {
       detail.textContent = `自社最高: ${r.playerBestName}（${r.playerBestRank}位・差 ${r.scoreDiff}pt）`;
+    } else {
+      detail.textContent = "自社からは対象者なし";
     }
 
     li.append(head, detail);
@@ -207,6 +475,58 @@ function renderAwardModal(ceremonyTurn, results) {
   }
 
   els.awardModal.hidden = false;
+}
+
+export function renderTrophyRoom() {
+  if (!els.trophyList) return;
+  const defs = getTrophyDefs();
+  const trophies = state.trophies || {};
+  const obtained = defs.filter((d) => trophies[d.key]).length;
+
+  if (els.trophyCountBadge) {
+    els.trophyCountBadge.textContent = `${obtained} / ${defs.length}`;
+  }
+  if (els.trophyCompleteMsg) {
+    els.trophyCompleteMsg.hidden = obtained < defs.length;
+    els.trophyCompleteMsg.textContent = "🏆 完全制覇！すべての賞を獲得しました！";
+  }
+
+  els.trophyList.innerHTML = "";
+  let currentGroup = null;
+  let grid = null;
+  for (const def of defs) {
+    if (def.group !== currentGroup) {
+      currentGroup = def.group;
+      const heading = document.createElement("h3");
+      heading.className = "trophy-group-heading";
+      heading.textContent = currentGroup;
+      els.trophyList.appendChild(heading);
+      grid = document.createElement("div");
+      grid.className = "trophy-grid";
+      els.trophyList.appendChild(grid);
+    }
+
+    const rec = trophies[def.key];
+    const slot = document.createElement("div");
+    slot.className = `trophy-slot${rec ? " is-obtained" : ""}`;
+
+    const label = document.createElement("div");
+    label.className = "trophy-slot-label";
+    label.textContent = `${rec ? "🏆" : "☆"} ${def.label}`;
+    slot.appendChild(label);
+
+    const detail = document.createElement("div");
+    detail.className = "trophy-slot-detail";
+    if (rec) {
+      detail.textContent = def.key === "super" && typeof rec.idolPower === "number"
+        ? `${rec.name}（${rec.year}年目・アイドル力 ${rec.idolPower}）`
+        : `${rec.name}（${rec.year}年目）`;
+    } else {
+      detail.textContent = "未獲得";
+    }
+    slot.appendChild(detail);
+    grid.appendChild(slot);
+  }
 }
 
 export function bindAwardEvents() {

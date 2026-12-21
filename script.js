@@ -2,17 +2,17 @@ import {
   initNamePools,
   resetAuditionRoom,
   bindAuditionEvents
-} from "./audition.js?v=16";
+} from "./audition.js?v=17";
 import {
   renderRoster,
   bindRosterEvents,
   openOfferModal
-} from "./roster.js?v=16";
-import { handleEndTurn } from "./turn.js?v=16";
-import { bindAwardEvents } from "./awards.js?v=16";
-import { renderHallOfFame, bindHallEvents } from "./hall.js?v=16";
-import { renderFacilities, bindFacilitiesEvents } from "./facilities.js?v=16";
-import { bindEventModalEvents } from "./events.js?v=16";
+} from "./roster.js?v=17";
+import { handleEndTurn } from "./turn.js?v=17";
+import { bindAwardEvents, renderTrophyRoom } from "./awards.js?v=17";
+import { renderHallOfFame, bindHallEvents } from "./hall.js?v=17";
+import { renderFacilities, bindFacilitiesEvents } from "./facilities.js?v=17";
+import { bindEventModalEvents } from "./events.js?v=17";
 
 const STORAGE_KEY = "idol_production_save_v7";
 
@@ -31,8 +31,47 @@ export const state = {
   roster: [],
   alumni: [],
   facilities: [],
-  facilityLevels: {}
+  facilityLevels: {},
+  trophies: {},
+  awardPool: []
 };
+
+// ---- カレンダー（1ターン=1週、開始は1年目 冬2月第3週、年度は3月〜翌2月） ----
+const SEASON_BY_MONTH = {
+  3: "spring", 4: "spring", 5: "spring",
+  6: "summer", 7: "summer", 8: "summer",
+  9: "autumn", 10: "autumn", 11: "autumn",
+  12: "winter", 1: "winter", 2: "winter"
+};
+export const SEASON_LABELS = { spring: "春", summer: "夏", autumn: "秋", winter: "冬" };
+
+export function getCalendar(turn) {
+  const offset = Math.max(0, turn - 1); // 開始ターンからの経過週
+  const week = ((2 + offset) % 4) + 1; // 開始は第3週
+  const monthOffset = Math.floor((2 + offset) / 4);
+  const month = ((1 + monthOffset) % 12) + 1; // 開始は2月
+  const year = monthOffset === 0 ? 1 : 1 + Math.floor((monthOffset - 1) / 12);
+  const season = SEASON_BY_MONTH[month];
+  return { turn, year, month, week, season, seasonLabel: SEASON_LABELS[season] };
+}
+
+export function formatCalendar(turn) {
+  const c = getCalendar(turn);
+  return `${c.year}年目 ${c.seasonLabel} ${c.month}月第${c.week}週`;
+}
+
+export function isAuditionWeek(turn) {
+  const c = getCalendar(turn);
+  return c.month === 2 && c.week === 3;
+}
+
+// 隠しパラメータ「アイドル力」
+export function calcIdolPower(member) {
+  return (member.workCount || 0) * 10
+    + Math.floor((member.totalSales || 0) / 1000000)
+    + (member.fame || 0)
+    + (member.eventBonus || 0);
+}
 
 const homeEls = {
   headerTurn: document.getElementById("headerTurn"),
@@ -43,6 +82,8 @@ const homeEls = {
   screenRoster: document.getElementById("screenRoster"),
   screenHall: document.getElementById("screenHall"),
   screenFacilities: document.getElementById("screenFacilities"),
+  screenTrophy: document.getElementById("screenTrophy"),
+  headerTurnCount: document.getElementById("headerTurnCount"),
   homeFunds: document.getElementById("homeFunds"),
   goOfficeBtn: document.getElementById("goOfficeBtn"),
   homeMsg: document.getElementById("homeMsg"),
@@ -58,6 +99,7 @@ const homeEls = {
   goRosterBtn: document.getElementById("goRosterBtn"),
   goHallBtn: document.getElementById("goHallBtn"),
   goFacilitiesBtn: document.getElementById("goFacilitiesBtn"),
+  goTrophyBtn: document.getElementById("goTrophyBtn"),
   facilitiesMsg: document.getElementById("facilitiesMsg"),
   resetDataBtn: document.getElementById("resetDataBtn"),
   resetConfirmBox: document.getElementById("resetConfirmBox"),
@@ -94,6 +136,7 @@ export function showScreen(screenName) {
   homeEls.screenRoster.hidden = screenName !== "roster";
   homeEls.screenHall.hidden = screenName !== "hall";
   homeEls.screenFacilities.hidden = screenName !== "facilities";
+  if (homeEls.screenTrophy) homeEls.screenTrophy.hidden = screenName !== "trophy";
 
   if (screenName === "home") {
     homeEls.homeMsg.hidden = true;
@@ -112,6 +155,8 @@ export function showScreen(screenName) {
   } else if (screenName === "facilities") {
     if (homeEls.facilitiesMsg) homeEls.facilitiesMsg.hidden = true;
     renderFacilities();
+  } else if (screenName === "trophy") {
+    renderTrophyRoom();
   }
 }
 
@@ -126,7 +171,8 @@ export function updateAllViews() {
 }
 
 function updateHeader() {
-  homeEls.headerTurn.textContent = String(state.turn);
+  homeEls.headerTurn.textContent = formatCalendar(state.turn);
+  if (homeEls.headerTurnCount) homeEls.headerTurnCount.textContent = `TURN ${state.turn}`;
   homeEls.headerLevel.textContent = String(state.productionLevel);
 }
 
@@ -309,6 +355,8 @@ function handleResetAllData() {
   state.alumni = [];
   state.facilities = [];
   state.facilityLevels = {};
+  state.trophies = {};
+  state.awardPool = [];
   updateAllViews();
   showScreen("home");
   showHomeMsg("データを初期化しました。");
@@ -322,7 +370,9 @@ export function saveGame() {
     roster: state.roster,
     alumni: state.alumni,
     facilities: state.facilities,
-    facilityLevels: state.facilityLevels || {}
+    facilityLevels: state.facilityLevels || {},
+    trophies: state.trophies || {},
+    awardPool: state.awardPool || []
   };
   localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
 }
@@ -336,6 +386,8 @@ function loadGame() {
   state.alumni = [];
   state.facilities = [];
   state.facilityLevels = {};
+  state.trophies = {};
+  state.awardPool = [];
 
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -346,6 +398,8 @@ function loadGame() {
     if (typeof saved.productionLevel === "number") state.productionLevel = saved.productionLevel;
     if (Array.isArray(saved.facilities)) state.facilities = saved.facilities;
     if (saved.facilityLevels && typeof saved.facilityLevels === "object") state.facilityLevels = saved.facilityLevels;
+    if (saved.trophies && typeof saved.trophies === "object") state.trophies = saved.trophies;
+    if (Array.isArray(saved.awardPool)) state.awardPool = saved.awardPool;
     if (Array.isArray(saved.alumni)) {
       state.alumni = saved.alumni.map((a) => ({
         ...a,
@@ -361,6 +415,17 @@ function loadGame() {
         periodFame: typeof m.periodFame === "number" ? m.periodFame : 0,
         periodSales: typeof m.periodSales === "number" ? m.periodSales : 0,
         periodWorkCounts: m.periodWorkCounts || {},
+        seasonFame: typeof m.seasonFame === "number" ? m.seasonFame : 0,
+        seasonSales: typeof m.seasonSales === "number" ? m.seasonSales : 0,
+        seasonWorkCounts: m.seasonWorkCounts || {},
+        yearFame: typeof m.yearFame === "number" ? m.yearFame : 0,
+        yearSales: typeof m.yearSales === "number" ? m.yearSales : 0,
+        yearWorkCounts: m.yearWorkCounts || {},
+        workCount: typeof m.workCount === "number" ? m.workCount : 0,
+        eventBonus: typeof m.eventBonus === "number" ? m.eventBonus : 0,
+        idolPowerYearStart: typeof m.idolPowerYearStart === "number" ? m.idolPowerYearStart : 0,
+        debutYear: typeof m.debutYear === "number" ? m.debutYear : 0,
+        debutTurn: typeof m.debutTurn === "number" ? m.debutTurn : 0,
         awards: Array.isArray(m.awards) ? m.awards : [],
         activeContract: m.activeContract || null,
         forcedRest: Boolean(m.forcedRest),
@@ -380,6 +445,9 @@ function bindHomeEvents() {
   homeEls.goHallBtn.addEventListener("click", () => showScreen("hall"));
   if (homeEls.goFacilitiesBtn) {
     homeEls.goFacilitiesBtn.addEventListener("click", () => showScreen("facilities"));
+  }
+  if (homeEls.goTrophyBtn) {
+    homeEls.goTrophyBtn.addEventListener("click", () => showScreen("trophy"));
   }
   homeEls.upgradeProdBtn.addEventListener("click", handleUpgradeProduction);
   homeEls.endTurnBtn.addEventListener("click", handleEndTurn);

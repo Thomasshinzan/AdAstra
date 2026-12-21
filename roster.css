@@ -424,3 +424,59 @@
   border: 1px solid #fcd34d;
   font-weight: 800;
 }
+
+/* 賞レース・トロフィールーム */
+.award-section-heading {
+  font-weight: 800;
+  font-size: 0.85rem;
+  color: var(--gold-dark);
+  margin: 12px 0 4px;
+  list-style: none;
+}
+
+.trophy-group-heading {
+  font-size: 0.9rem;
+  margin: 16px 0 8px;
+}
+
+.trophy-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.trophy-slot {
+  border: 1px dashed var(--border, #ccc);
+  border-radius: 10px;
+  padding: 10px;
+  opacity: 0.55;
+}
+
+.trophy-slot.is-obtained {
+  border: 1px solid #fcd34d;
+  background: #fffbeb;
+  opacity: 1;
+}
+
+.trophy-slot-label {
+  font-weight: 800;
+  font-size: 0.82rem;
+}
+
+.trophy-slot-detail {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.trophy-complete-msg {
+  text-align: center;
+  font-weight: 800;
+  color: var(--gold-dark);
+}
+
+.status-turn-count {
+  font-size: 0.65rem;
+  color: var(--muted);
+  margin-left: 6px;
+}

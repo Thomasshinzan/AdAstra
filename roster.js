@@ -4,8 +4,8 @@ import {
   getMaxCapacity,
   updateAllViews,
   saveGame
-} from "./script.js?v=16";
-import { getRank } from "./audition.js?v=16";
+} from "./script.js?v=17";
+import { getRank } from "./audition.js?v=17";
 
 let editingMemberId = null;
 
@@ -288,7 +288,7 @@ export function renderRoster() {
       for (const a of awards) {
         const badge = document.createElement("span");
         badge.className = `award-mini-badge${a.isGrand ? " is-grand" : ""}`;
-        badge.textContent = `第${a.edition}回 ${a.label}`;
+        badge.textContent = a.label;
         awardsBox.appendChild(badge);
       }
     }

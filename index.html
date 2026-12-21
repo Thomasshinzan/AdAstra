@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>アド・アストラ</title>
-  <link rel="stylesheet" href="./style.css?v=16" />
-  <link rel="stylesheet" href="./home.css?v=16" />
-  <link rel="stylesheet" href="./audition.css?v=16" />
-  <link rel="stylesheet" href="./roster.css?v=16" />
+  <link rel="stylesheet" href="./style.css?v=17" />
+  <link rel="stylesheet" href="./home.css?v=17" />
+  <link rel="stylesheet" href="./audition.css?v=17" />
+  <link rel="stylesheet" href="./roster.css?v=17" />
 </head>
 <body>
   <div class="app">
@@ -17,8 +17,9 @@
         <h1 class="home-title">アド・アストラ</h1>
         <div class="hero-stats">
           <div class="hero-stat-pill">
-            <span class="status-label">TURN</span>
-            <strong id="headerTurn" class="status-value">1</strong>
+            <span class="status-label">DATE</span>
+            <strong id="headerTurn" class="status-value">1年目 冬 2月第3週</strong>
+            <span id="headerTurnCount" class="status-turn-count">TURN 1</span>
           </div>
           <div class="hero-stat-pill">
             <span class="status-label">PROD. LV</span>
@@ -115,6 +116,14 @@
           </div>
           <span class="menu-arrow">→</span>
         </button>
+
+        <button type="button" id="goTrophyBtn" class="menu-card-btn secondary-menu">
+          <div class="menu-text">
+            <strong>トロフィールーム</strong>
+            <span>獲得した賞のコレクション（全31種）</span>
+          </div>
+          <span class="menu-arrow">→</span>
+        </button>
       </nav>
 
       <section class="office-reset-section">
@@ -141,6 +150,15 @@
         </div>
         <span id="auditionCapBadge" class="cost-badge">枠 0/5</span>
       </div>
+
+      <!-- 状態0: 面接期間外 -->
+      <section id="auditionClosedState" class="audition-stage-box" hidden>
+        <div class="empty-room-visual">
+          <div class="chair-icon">CLOSED</div>
+          <h3>面接は毎年2月第3週のみ開催されます</h3>
+          <p>次の面接まで、所属アイドルの育成に集中しましょう。</p>
+        </div>
+      </section>
 
       <!-- 状態A: 空席（誰もいない） -->
       <section id="auditionEmptyState" class="audition-stage-box">
@@ -269,6 +287,23 @@
       </section>
     </main>
 
+    <!-- 7. トロフィールーム画面 -->
+    <main id="screenTrophy" class="screen" hidden>
+      <div class="sub-header">
+        <button type="button" class="btn-back" data-nav="office">← 事務所へ</button>
+        <div class="sub-title">
+          <h2>トロフィールーム</h2>
+        </div>
+        <span id="trophyCountBadge" class="cost-badge">0 / 31</span>
+      </div>
+
+      <p id="trophyCompleteMsg" class="info-msg trophy-complete-msg" hidden></p>
+
+      <section class="roster-panel">
+        <div id="trophyList"></div>
+      </section>
+    </main>
+
     <!-- オファー受信箱ダイアログ（モーダル） -->
     <div id="actionModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="actionModalTitle" hidden>
       <div class="modal-sheet">
@@ -289,7 +324,7 @@
       <div class="modal-sheet award-sheet">
         <div class="modal-header">
           <div>
-            <span class="modal-sub" id="awardModalSub">第1回（TURN 60）</span>
+            <span class="modal-sub" id="awardModalSub">賞レース</span>
             <h3 id="awardModalTitle">アイドル大賞・部門賞発表</h3>
           </div>
           <button type="button" id="closeAwardModalBtn" class="modal-close-btn" aria-label="閉じる">✕</button>
@@ -327,6 +362,6 @@
     </div>
   </div>
 
-  <script type="module" src="./script.js?v=16"></script>
+  <script type="module" src="./script.js?v=17"></script>
 </body>
 </html>

@@ -4,14 +4,17 @@ import {
   getMaxCapacity,
   clearWaitTimer,
   updateAllViews,
-  saveGame
-} from "./script.js?v=16";
-import { refreshMemberOffers } from "./offers.js?v=16";
-import { getAuditionStatMultiplier } from "./facilities.js?v=16";
+  saveGame,
+  getCalendar,
+  isAuditionWeek
+} from "./script.js?v=17";
+import { refreshMemberOffers } from "./offers.js?v=17";
+import { getAuditionStatMultiplier } from "./facilities.js?v=17";
 
 const els = {
   auditionCapBadge: document.getElementById("auditionCapBadge"),
   auditionEmptyState: document.getElementById("auditionEmptyState"),
+  auditionClosedState: document.getElementById("auditionClosedState"),
   auditionWaitingState: document.getElementById("auditionWaitingState"),
   callCandidateBtn: document.getElementById("callCandidateBtn"),
   waitSeconds: document.getElementById("waitSeconds"),
@@ -139,13 +142,16 @@ export function resetAuditionRoom() {
   state.currentCandidate = null;
   state.pendingOffer = null;
   els.auditionCapBadge.textContent = `枠 ${state.roster.length}/${getMaxCapacity()}`;
-  els.auditionEmptyState.hidden = false;
+  const open = isAuditionWeek(state.turn);
+  if (els.auditionClosedState) els.auditionClosedState.hidden = open;
+  els.auditionEmptyState.hidden = !open;
   els.auditionWaitingState.hidden = true;
   els.candidateCard.hidden = true;
   hideError();
 }
 
 function startCandidateSummon() {
+  if (!isAuditionWeek(state.turn)) return;
   clearWaitTimer();
   els.auditionEmptyState.hidden = true;
   els.candidateCard.hidden = true;
@@ -300,6 +306,18 @@ function handleAcceptOffer() {
     periodFame: 0,
     periodSales: 0,
     periodWorkCounts: {},
+    seasonFame: 0,
+    seasonSales: 0,
+    seasonWorkCounts: {},
+    yearFame: 0,
+    yearSales: 0,
+    yearWorkCounts: {},
+    workCount: 0,
+    eventBonus: 0,
+    idolPowerYearStart: 0,
+    // 2月第3週契約 → 翌3月開始の年度にデビュー（初年度は1年目）
+    debutYear: getCalendar(state.turn + 2).year,
+    debutTurn: state.turn + 2,
     awards: [],
     activeContract: null,
     forcedRest: false,
