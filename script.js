@@ -2,17 +2,17 @@ import {
   initNamePools,
   resetAuditionRoom,
   bindAuditionEvents
-} from "./audition.js?v=17";
+} from "./audition.js?v=18";
 import {
   renderRoster,
   bindRosterEvents,
   openOfferModal
-} from "./roster.js?v=17";
-import { handleEndTurn } from "./turn.js?v=17";
-import { bindAwardEvents, renderTrophyRoom } from "./awards.js?v=17";
-import { renderHallOfFame, bindHallEvents } from "./hall.js?v=17";
-import { renderFacilities, bindFacilitiesEvents } from "./facilities.js?v=17";
-import { bindEventModalEvents } from "./events.js?v=17";
+} from "./roster.js?v=18";
+import { handleEndTurn } from "./turn.js?v=18";
+import { bindAwardEvents, renderTrophyRoom } from "./awards.js?v=18";
+import { renderHallOfFame, bindHallEvents } from "./hall.js?v=18";
+import { renderFacilities, bindFacilitiesEvents } from "./facilities.js?v=18";
+import { bindEventModalEvents } from "./events.js?v=18";
 
 const STORAGE_KEY = "idol_production_save_v7";
 
@@ -83,10 +83,10 @@ const homeEls = {
   screenHall: document.getElementById("screenHall"),
   screenFacilities: document.getElementById("screenFacilities"),
   screenTrophy: document.getElementById("screenTrophy"),
-  headerTurnCount: document.getElementById("headerTurnCount"),
   homeFunds: document.getElementById("homeFunds"),
   goOfficeBtn: document.getElementById("goOfficeBtn"),
   homeMsg: document.getElementById("homeMsg"),
+  auditionNotice: document.getElementById("auditionNotice"),
   homeIdolStatusList: document.getElementById("homeIdolStatusList"),
   endTurnBtn: document.getElementById("endTurnBtn"),
   officeCapBadge: document.getElementById("officeCapBadge"),
@@ -172,8 +172,10 @@ export function updateAllViews() {
 
 function updateHeader() {
   homeEls.headerTurn.textContent = formatCalendar(state.turn);
-  if (homeEls.headerTurnCount) homeEls.headerTurnCount.textContent = `TURN ${state.turn}`;
-  homeEls.headerLevel.textContent = String(state.productionLevel);
+  homeEls.headerLevel.textContent = `Lv.${state.productionLevel}`;
+  if (homeEls.auditionNotice) {
+    homeEls.auditionNotice.hidden = !(isAuditionWeek(state.turn) && state.roster.length < getMaxCapacity());
+  }
 }
 
 function updateHomeView() {
@@ -440,6 +442,7 @@ function loadGame() {
 
 function bindHomeEvents() {
   homeEls.goOfficeBtn.addEventListener("click", () => showScreen("office"));
+  if (homeEls.auditionNotice) homeEls.auditionNotice.addEventListener("click", () => showScreen("audition"));
   homeEls.goAuditionBtn.addEventListener("click", () => showScreen("audition"));
   homeEls.goRosterBtn.addEventListener("click", () => showScreen("roster"));
   homeEls.goHallBtn.addEventListener("click", () => showScreen("hall"));

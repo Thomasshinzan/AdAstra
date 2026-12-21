@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>アド・アストラ</title>
-  <link rel="stylesheet" href="./style.css?v=17" />
-  <link rel="stylesheet" href="./home.css?v=17" />
-  <link rel="stylesheet" href="./audition.css?v=17" />
-  <link rel="stylesheet" href="./roster.css?v=17" />
+  <link rel="stylesheet" href="./style.css?v=18" />
+  <link rel="stylesheet" href="./home.css?v=18" />
+  <link rel="stylesheet" href="./audition.css?v=18" />
+  <link rel="stylesheet" href="./roster.css?v=18" />
 </head>
 <body>
   <div class="app">
@@ -17,13 +17,10 @@
         <h1 class="home-title">アド・アストラ</h1>
         <div class="hero-stats">
           <div class="hero-stat-pill">
-            <span class="status-label">DATE</span>
             <strong id="headerTurn" class="status-value">1年目 冬 2月第3週</strong>
-            <span id="headerTurnCount" class="status-turn-count">TURN 1</span>
           </div>
           <div class="hero-stat-pill">
-            <span class="status-label">PROD. LV</span>
-            <strong id="headerLevel" class="status-value">1</strong>
+            <strong id="headerLevel" class="status-value">Lv.1</strong>
           </div>
         </div>
       </section>
@@ -37,6 +34,8 @@
           事務所
         </button>
       </section>
+
+      <button type="button" id="auditionNotice" class="audition-notice" hidden>面接開催中！定員に空きがあります（タップで面接会場へ）</button>
 
       <p id="homeMsg" class="info-msg" hidden></p>
 
@@ -362,6 +361,6 @@
     </div>
   </div>
 
-  <script type="module" src="./script.js?v=17"></script>
+  <script type="module" src="./script.js?v=18"></script>
 </body>
 </html>
