@@ -1,5 +1,5 @@
-import { state } from "./script.js?v=19";
-import { getActionCostMultiplier, getActionIncomeMultiplier } from "./facilities.js?v=19";
+import { state } from "./script.js?v=20";
+import { getActionCostMultiplier, getActionIncomeMultiplier } from "./facilities.js?v=20";
 
 function randomInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -130,9 +130,16 @@ export function refreshMemberOffers(member, forceInitial = false) {
     return;
   }
 
+  const actionMap = new Map((state.data.actions || []).map((a) => [a.id, a]));
+  const fame = member.fame || 0;
   member.offers = member.offers
     .map((o) => ({ ...o, expiresIn: (o.expiresIn || 1) - 1 }))
-    .filter((o) => o.expiresIn > 0);
+    .filter((o) => {
+      if (o.expiresIn <= 0) return false;
+      const act = actionMap.get(o.actionId);
+      if (!act) return false;
+      return fame >= (act.requiredFame || 0) && (act.maxFame == null || fame <= act.maxFame);
+    });
 
   if (member.offers.length < maxOffers) {
     const chance = cfg.newOfferChance ?? 0.78;

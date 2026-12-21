@@ -2,17 +2,17 @@ import {
   initNamePools,
   resetAuditionRoom,
   bindAuditionEvents
-} from "./audition.js?v=19";
+} from "./audition.js?v=20";
 import {
   renderRoster,
   bindRosterEvents,
   openOfferModal
-} from "./roster.js?v=19";
-import { handleEndTurn } from "./turn.js?v=19";
-import { bindAwardEvents, renderTrophyRoom } from "./awards.js?v=19";
-import { renderHallOfFame, bindHallEvents } from "./hall.js?v=19";
-import { renderFacilities, bindFacilitiesEvents } from "./facilities.js?v=19";
-import { bindEventModalEvents } from "./events.js?v=19";
+} from "./roster.js?v=20";
+import { handleEndTurn } from "./turn.js?v=20";
+import { bindAwardEvents, renderTrophyRoom } from "./awards.js?v=20";
+import { renderHallOfFame, bindHallEvents } from "./hall.js?v=20";
+import { renderFacilities, bindFacilitiesEvents } from "./facilities.js?v=20";
+import { bindEventModalEvents } from "./events.js?v=20";
 
 const STORAGE_KEY = "idol_production_save_v7";
 
