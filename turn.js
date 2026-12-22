@@ -1,10 +1,10 @@
-import { state, updateAllViews, saveGame, getCalendar } from "./script.js?v=31";
-import { calculateMemberSalary } from "./roster.js?v=31";
-import { refreshMemberOffers } from "./offers.js?v=31";
-import { processAwardsCeremony } from "./awards.js?v=31";
-import { checkAndProcessGraduations } from "./hall.js?v=31";
-import { getActionCostMultiplier, getStatGainMultiplier } from "./facilities.js?v=31";
-import { processRandomEvent } from "./events.js?v=31";
+import { state, updateAllViews, saveGame, getCalendar } from "./script.js?v=32";
+import { calculateMemberSalary } from "./roster.js?v=32";
+import { refreshMemberOffers } from "./offers.js?v=32";
+import { processAwardsCeremony } from "./awards.js?v=32";
+import { checkAndProcessGraduations } from "./hall.js?v=32";
+import { getActionCostMultiplier, getStatGainMultiplier } from "./facilities.js?v=32";
+import { processRandomEvent } from "./events.js?v=32";
 
 function roundProbabilistic(value) {
   const floor = Math.floor(value);
@@ -111,6 +111,7 @@ function settleCompletedContract(member, contract, action) {
   if (action.earnsMoney) {
     member.workCount = (member.workCount || 0) + 1;
     if (action.id === "kohaku") { member.kohakuCount = (member.kohakuCount || 0) + 1; member.yearKohaku = (member.yearKohaku || 0) + 1; }
+    if ((action.requiredFame || 0) >= 300) member.yearHighJob = true;
     // 仕事月数は完了時一括ではなく月ごとに按分する（handleEndTurn側）
 
     const prog = member.actionProgress[action.id] || { lv: 1, exp: 0 };

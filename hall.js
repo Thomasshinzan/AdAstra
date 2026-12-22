@@ -1,5 +1,5 @@
-import { state, formatYen, formatCalendar } from "./script.js?v=31";
-import { getRank } from "./audition.js?v=31";
+import { state, formatYen, formatCalendar } from "./script.js?v=32";
+import { getRank } from "./audition.js?v=32";
 
 const els = {
   hallCountBadge: document.getElementById("hallCountBadge"),
@@ -68,6 +68,7 @@ export function checkAndProcessGraduations(currentTurn) {
         idolPowerYearStart: member.idolPowerYearStart || 0,
         kohakuCount: member.kohakuCount || 0,
         yearKohaku: member.yearKohaku || 0,
+        yearHighJob: Boolean(member.yearHighJob),
         debutYear: member.debutYear || 0,
         debutTurn: member.debutTurn || 0,
         seasonFame: member.seasonFame || 0,

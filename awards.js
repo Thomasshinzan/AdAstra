@@ -1,4 +1,4 @@
-import { state, formatYen, getCalendar, SEASON_LABELS, calcIdolPower } from "./script.js?v=31";
+import { state, formatYen, getCalendar, SEASON_LABELS, calcIdolPower } from "./script.js?v=32";
 
 const RIVAL_AGENCIES = [
   "月影プロ",
@@ -243,6 +243,7 @@ function judgeAward({ key, label, fullLabel, section, prize, fameBonus, isGrand,
     isGrand: Boolean(isGrand),
     isPlayerWin,
     winnerName: winner.name,
+    winnerId: winner.id,
     winnerAgency: winner.isRival ? winner.agency : "自社",
     prize,
     fameBonus,
@@ -405,7 +406,14 @@ export function processAwardsCeremony(ceremonyTurn) {
       // スーパーアイドル大賞：その年度の活躍だけで判定（累積の貯金は効かない）
       // アイドル力年度増加分 + 年度名声増加分×2 + その年度の紅白出場×50
       const rivals = Array.from({ length: rivalCount }, () => createRivalMember(null, "annual"));
-      const players = playerEntrants(ceremonyTurn, "year", cal.year, false);
+      // スーパー条件：その年度に名声300以上の仕事を完了＋その年度の年間賞（新人賞含む）を受賞
+      const annualWinnerIds = new Set(
+        results
+          .filter((r) => (r.section === "新人賞" || r.section === "年間グランプリ") && r.isPlayerWin)
+          .map((r) => r.winnerId)
+      );
+      const players = playerEntrants(ceremonyTurn, "year", cal.year, false)
+        .filter((m) => m.yearHighJob && annualWinnerIds.has(m.id));
       const gainOf = (m) => calcIdolPower(m) - (m.idolPowerYearStart || 0);
       const superScoreOf = (m) => (m.isRival ? m.superScore : (superScoreSnapshot.get(m.id)?.score ?? gainOf(m) + (m.yearFame || 0) * 2 + (m.yearKohaku || 0) * 50));
       const entrants = [...players, ...rivals];
@@ -437,6 +445,7 @@ export function processAwardsCeremony(ceremonyTurn) {
       member.yearSales = 0;
       member.yearWorkCounts = {};
       member.yearKohaku = 0;
+      member.yearHighJob = false;
       member.idolPowerYearStart = calcIdolPower(member);
     }
     state.awardPool = [];
