@@ -1,10 +1,10 @@
-import { state, updateAllViews, saveGame, getCalendar } from "./script.js?v=34";
-import { calculateMemberSalary } from "./roster.js?v=34";
-import { refreshMemberOffers } from "./offers.js?v=34";
-import { processAwardsCeremony } from "./awards.js?v=34";
-import { checkAndProcessGraduations } from "./hall.js?v=34";
-import { getActionCostMultiplier, getStatGainMultiplier } from "./facilities.js?v=34";
-import { processRandomEvent } from "./events.js?v=34";
+import { state, updateAllViews, saveGame, getCalendar, cancelContractAllocations } from "./script.js?v=35";
+import { calculateMemberSalary } from "./roster.js?v=35";
+import { refreshMemberOffers } from "./offers.js?v=35";
+import { processAwardsCeremony } from "./awards.js?v=35";
+import { checkAndProcessGraduations } from "./hall.js?v=35";
+import { getActionCostMultiplier, getStatGainMultiplier } from "./facilities.js?v=35";
+import { processRandomEvent } from "./events.js?v=35";
 
 function roundProbabilistic(value) {
   const floor = Math.floor(value);
@@ -190,28 +190,13 @@ export function handleEndTurn() {
           member.yearSales = (member.yearSales || 0) + salesShare;
         }
         if (!Array.isArray(contract.allocLog)) contract.allocLog = [];
-        contract.allocLog.push({ seasonKey: `${cal.year}-${cal.season}`, year: cal.year, fame: fameShare, sales: salesShare });
+        contract.allocLog.push({ seasonKey: `${cal.year}-${cal.season}`, year: cal.year, fame: fameShare, sales: salesShare, actionId: action.id });
       }
 
       applyStaminaTick(member, action);
 
       if (member.stamina <= autoRestThreshold && action.id !== "rest") {
-        // 倒れて契約が消えたら、計上済みの期間名声・売上を取り消す（判定済みの過去期間は除く）
-        if (Array.isArray(contract.allocLog)) {
-          const seasonKey = `${cal.year}-${cal.season}`;
-          for (const entry of contract.allocLog) {
-            if (entry.seasonKey === seasonKey) {
-              member.seasonFame = Math.max(0, (member.seasonFame || 0) - entry.fame);
-              member.seasonSales = Math.max(0, (member.seasonSales || 0) - entry.sales);
-            }
-            if (entry.year === cal.year) {
-              member.yearFame = Math.max(0, (member.yearFame || 0) - entry.fame);
-              member.yearSales = Math.max(0, (member.yearSales || 0) - entry.sales);
-              member.periodFame = Math.max(0, (member.periodFame || 0) - entry.fame);
-              member.periodSales = Math.max(0, (member.periodSales || 0) - entry.sales);
-            }
-          }
-        }
+        cancelContractAllocations(member, contract);
         member.activeContract = null;
         member.forcedRest = true;
         member.fame = Math.max(0, member.fame - (cfg.collapseFamePenalty || 8));

@@ -1,4 +1,4 @@
-import { state, formatYen } from "./script.js?v=34";
+import { state, formatYen, cancelContractAllocations } from "./script.js?v=35";
 
 const els = {
   eventModal: document.getElementById("eventModal"),
@@ -68,6 +68,7 @@ export function processRandomEvent(currentTurn) {
   if (fx.setStamina === 0) {
     target.stamina = 0;
     if (target.activeContract) {
+      cancelContractAllocations(target, target.activeContract);
       target.activeContract = null;
     }
     target.forcedRest = true;

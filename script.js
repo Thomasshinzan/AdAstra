@@ -2,17 +2,17 @@ import {
   initNamePools,
   resetAuditionRoom,
   bindAuditionEvents
-} from "./audition.js?v=34";
+} from "./audition.js?v=35";
 import {
   renderRoster,
   bindRosterEvents,
   openOfferModal
-} from "./roster.js?v=34";
-import { handleEndTurn } from "./turn.js?v=34";
-import { bindAwardEvents, renderTrophyRoom } from "./awards.js?v=34";
-import { renderHallOfFame, bindHallEvents } from "./hall.js?v=34";
-import { renderFacilities, bindFacilitiesEvents } from "./facilities.js?v=34";
-import { bindEventModalEvents } from "./events.js?v=34";
+} from "./roster.js?v=35";
+import { handleEndTurn } from "./turn.js?v=35";
+import { bindAwardEvents, renderTrophyRoom } from "./awards.js?v=35";
+import { renderHallOfFame, bindHallEvents } from "./hall.js?v=35";
+import { renderFacilities, bindFacilitiesEvents } from "./facilities.js?v=35";
+import { bindEventModalEvents } from "./events.js?v=35";
 
 const STORAGE_KEY = "idol_production_save_v7";
 
@@ -58,6 +58,32 @@ export function getCalendar(turn) {
 export function formatCalendar(turn) {
   const c = getCalendar(turn);
   return `${c.year}年目 ${c.seasonLabel} ${c.month}月第${c.week}週`;
+}
+
+// 契約が消えたとき、その契約の賞レース計上（期間名声・売上・仕事月数）を現在の季節・年度から取り消す
+export function cancelContractAllocations(member, contract) {
+  if (!member || !contract || !Array.isArray(contract.allocLog)) return;
+  const cal = getCalendar(state.turn);
+  const seasonKey = `${cal.year}-${cal.season}`;
+  for (const entry of contract.allocLog) {
+    if (entry.seasonKey === seasonKey) {
+      member.seasonFame = Math.max(0, (member.seasonFame || 0) - entry.fame);
+      member.seasonSales = Math.max(0, (member.seasonSales || 0) - entry.sales);
+      if (entry.actionId && member.seasonWorkCounts) {
+        member.seasonWorkCounts[entry.actionId] = Math.max(0, (member.seasonWorkCounts[entry.actionId] || 0) - 1);
+      }
+    }
+    if (entry.year === cal.year) {
+      member.yearFame = Math.max(0, (member.yearFame || 0) - entry.fame);
+      member.yearSales = Math.max(0, (member.yearSales || 0) - entry.sales);
+      member.periodFame = Math.max(0, (member.periodFame || 0) - entry.fame);
+      member.periodSales = Math.max(0, (member.periodSales || 0) - entry.sales);
+      if (entry.actionId) {
+        if (member.yearWorkCounts) member.yearWorkCounts[entry.actionId] = Math.max(0, (member.yearWorkCounts[entry.actionId] || 0) - 1);
+        if (member.periodWorkCounts) member.periodWorkCounts[entry.actionId] = Math.max(0, (member.periodWorkCounts[entry.actionId] || 0) - 1);
+      }
+    }
+  }
 }
 
 export function isAuditionWeek(turn) {
