@@ -1,4 +1,4 @@
-import { state, formatYen, getCalendar, SEASON_LABELS, calcIdolPower } from "./script.js?v=33";
+import { state, formatYen, getCalendar, SEASON_LABELS, calcIdolPower } from "./script.js?v=34";
 
 const RIVAL_AGENCIES = [
   "月影プロ",
@@ -79,9 +79,9 @@ function generateRivalName() {
 
 // ライバルの強さは期間で段階付け（季節 < 新人 < 年間）
 const RIVAL_TIERS = {
-  seasonal: { fame: [5, 15], sales: [30, 120], work: [2, 3] },
-  rookie: { fame: [5, 20], sales: [30, 150], work: [1, 4] },
-  annual: { fame: [20, 50], sales: [100, 400], work: [3, 6] }
+  seasonal: { fame: [8, 20], sales: [40, 160], work: [2, 3], stat: [130, 190], catBonus: [20, 40] },
+  rookie: { fame: [8, 25], sales: [40, 200], work: [1, 4], stat: [120, 180], catBonus: [20, 40] },
+  annual: { fame: [30, 65], sales: [150, 500], work: [3, 6], stat: [150, 210], catBonus: [25, 45] }
 };
 
 function createRivalMember(cat, tier) {
@@ -90,12 +90,12 @@ function createRivalMember(cat, tier) {
   const stats = {};
 
   for (const def of state.data.statDefs || []) {
-    stats[def.key] = randomInt(100, 160);
+    stats[def.key] = randomInt(range.stat[0], range.stat[1]);
   }
   if (cat && Array.isArray(cat.stats)) {
     for (const statKey of cat.stats) {
       if (statKey in stats) {
-        stats[statKey] = Math.min(maxStat, stats[statKey] + randomInt(15, 35));
+        stats[statKey] = Math.min(maxStat, stats[statKey] + randomInt(range.catBonus[0], range.catBonus[1]));
       }
     }
   }

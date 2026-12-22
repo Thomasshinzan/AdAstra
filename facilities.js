@@ -3,7 +3,7 @@ import {
   formatYen,
   updateAllViews,
   saveGame
-} from "./script.js?v=33";
+} from "./script.js?v=34";
 
 const els = {
   facilitiesCountBadge: document.getElementById("facilitiesCountBadge"),
@@ -70,6 +70,9 @@ export function getStatGainMultiplier(actionId, statKey) {
       typeof fx.statGainBonus[actionId][statKey] === "number"
     ) {
       bonus += fx.statGainBonus[actionId][statKey] * effectScale(fac.id);
+    }
+    if (fx.statGainBonusAll && typeof fx.statGainBonusAll[statKey] === "number") {
+      bonus += fx.statGainBonusAll[statKey] * effectScale(fac.id);
     }
   }
   return 1 + bonus;

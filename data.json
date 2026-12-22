@@ -251,13 +251,15 @@
       "id": "resort",
       "label": "保養所",
       "cost": 5280000,
-      "desc": "休暇の体力回復 +50% / 性格上昇 +10%",
+      "desc": "休暇の体力回復 +50% / 性格上昇（全仕事） +30%",
       "effects": {
         "statGainBonus": {
           "rest": {
-            "stamina": 0.5,
-            "personality": 0.1
+            "stamina": 0.5
           }
+        },
+        "statGainBonusAll": {
+          "personality": 0.3
         }
       }
     },
@@ -265,15 +267,13 @@
       "id": "estheticSalon",
       "label": "エステサロン",
       "cost": 7920000,
-      "desc": "エステの費用 -50% / 容姿上昇 +10%",
+      "desc": "エステの費用 -50% / 容姿上昇（全仕事） +30%",
       "effects": {
         "costReduction": {
           "esthetic": 0.5
         },
-        "statGainBonus": {
-          "esthetic": {
-            "looks": 0.1
-          }
+        "statGainBonusAll": {
+          "looks": 0.3
         }
       }
     },
@@ -281,14 +281,14 @@
       "id": "hotel",
       "label": "ホテル",
       "cost": 7920000,
-      "desc": "旅行の費用 -50% / 体力上昇 +10%",
+      "desc": "旅行の費用 -50% / 体力上昇 +30%",
       "effects": {
         "costReduction": {
           "travel": 0.5
         },
         "statGainBonus": {
           "travel": {
-            "stamina": 0.1
+            "stamina": 0.3
           }
         }
       }
@@ -297,15 +297,13 @@
       "id": "privateTutor",
       "label": "専属個人教師",
       "cost": 7920000,
-      "desc": "学習の費用 -50% / 知性上昇 +10%",
+      "desc": "学習の費用 -50% / 知性上昇（全仕事） +30%",
       "effects": {
         "costReduction": {
           "study": 0.5
         },
-        "statGainBonus": {
-          "study": {
-            "intelligence": 0.1
-          }
+        "statGainBonusAll": {
+          "intelligence": 0.3
         }
       }
     },
@@ -313,15 +311,13 @@
       "id": "danceStudio",
       "label": "ダンス・スタジオ",
       "cost": 9900000,
-      "desc": "レッスンの費用 -50% / ダンス上昇 +10%",
+      "desc": "レッスンの費用 -50% / ダンス上昇（全仕事） +30%",
       "effects": {
         "costReduction": {
           "lesson": 0.5
         },
-        "statGainBonus": {
-          "lesson": {
-            "dance": 0.1
-          }
+        "statGainBonusAll": {
+          "dance": 0.3
         }
       }
     },
@@ -329,10 +325,13 @@
       "id": "streamStudio",
       "label": "配信スタジオ",
       "cost": 9900000,
-      "desc": "ネット配信の収入 +10%",
+      "desc": "ネット配信の収入 +30% / 歌唱上昇（全仕事） +30%",
       "effects": {
         "workIncomeBonus": {
-          "netStream": 0.1
+          "netStream": 0.3
+        },
+        "statGainBonusAll": {
+          "vocal": 0.3
         }
       }
     },
@@ -340,12 +339,10 @@
       "id": "radioWriter",
       "label": "専属放送作家",
       "cost": 9900000,
-      "desc": "ラジオ番組の知性上昇 +10%",
+      "desc": "知性上昇（全仕事） +30%",
       "effects": {
-        "statGainBonus": {
-          "radio": {
-            "intelligence": 0.1
-          }
+        "statGainBonusAll": {
+          "intelligence": 0.3
         }
       }
     },
@@ -353,21 +350,24 @@
       "id": "photographer",
       "label": "専属カメラマン",
       "cost": 13200000,
-      "desc": "雑誌モデル・写真集撮影・グラビア撮影・雑誌連載の名声値上昇 +10%",
+      "desc": "雑誌モデル・写真集撮影・グラビア撮影・雑誌連載の名声値上昇 +30% / 容姿上昇（全仕事） +30%",
       "effects": {
         "statGainBonus": {
           "magModel": {
-            "fame": 0.1
+            "fame": 0.3
           },
           "photoBook": {
-            "fame": 0.1
+            "fame": 0.3
           },
           "magazineColumn": {
-            "fame": 0.1
+            "fame": 0.3
           },
           "gravureShoot": {
-            "fame": 0.1
+            "fame": 0.3
           }
+        },
+        "statGainBonusAll": {
+          "looks": 0.3
         }
       }
     },
@@ -375,15 +375,18 @@
       "id": "theater",
       "label": "劇場",
       "cost": 19800000,
-      "desc": "舞台・ミュージカルの名声値上昇 +10%",
+      "desc": "舞台・ミュージカルの名声値上昇 +30% / 演技上昇（全仕事） +30%",
       "effects": {
         "statGainBonus": {
           "stage": {
-            "fame": 0.1
+            "fame": 0.3
           },
           "musical": {
-            "fame": 0.1
+            "fame": 0.3
           }
+        },
+        "statGainBonusAll": {
+          "acting": 0.3
         }
       }
     },
@@ -391,26 +394,26 @@
       "id": "vocationalSchool",
       "label": "専門学校",
       "cost": 26400000,
-      "desc": "面接時の全ステータス +5%",
+      "desc": "面接時の全ステータス +15%",
       "effects": {
-        "auditionStatBonus": 0.05
+        "auditionStatBonus": 0.15
       }
     },
     {
       "id": "goodsDept",
       "label": "グッズ企画・販売部門",
       "cost": 39600000,
-      "desc": "ファッションショー・映画・全国ツアー・音楽フェス・紅白・舞台・ミュージカル・ドーム公演の収入 +10%",
+      "desc": "ファッションショー・映画・全国ツアー・音楽フェス・紅白・舞台・ミュージカル・ドーム公演の収入 +30%",
       "effects": {
         "workIncomeBonus": {
-          "fashionShow": 0.1,
-          "movie": 0.1,
-          "nationalTour": 0.1,
-          "musicFest": 0.1,
-          "kohaku": 0.1,
-          "stage": 0.1,
-          "musical": 0.1,
-          "domeLive": 0.1
+          "fashionShow": 0.3,
+          "movie": 0.3,
+          "nationalTour": 0.3,
+          "musicFest": 0.3,
+          "kohaku": 0.3,
+          "stage": 0.3,
+          "musical": 0.3,
+          "domeLive": 0.3
         }
       }
     },
@@ -418,9 +421,9 @@
       "id": "salesDept",
       "label": "営業部門",
       "cost": 66000000,
-      "desc": "すべての仕事の収入 +10%",
+      "desc": "すべての仕事の収入 +30%",
       "effects": {
-        "allWorkIncomeBonus": 0.1
+        "allWorkIncomeBonus": 0.3
       }
     }
   ],
