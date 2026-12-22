@@ -7,14 +7,15 @@ import {
   saveGame,
   getCalendar,
   isAuditionWeek
-} from "./script.js?v=28";
-import { refreshMemberOffers } from "./offers.js?v=28";
-import { getAuditionStatMultiplier } from "./facilities.js?v=28";
+} from "./script.js?v=29";
+import { refreshMemberOffers } from "./offers.js?v=29";
+import { getAuditionStatMultiplier } from "./facilities.js?v=29";
 
 const els = {
   auditionCapBadge: document.getElementById("auditionCapBadge"),
   auditionEmptyState: document.getElementById("auditionEmptyState"),
   auditionClosedState: document.getElementById("auditionClosedState"),
+  auditionFullState: document.getElementById("auditionFullState"),
   auditionWaitingState: document.getElementById("auditionWaitingState"),
   callCandidateBtn: document.getElementById("callCandidateBtn"),
   waitSeconds: document.getElementById("waitSeconds"),
@@ -143,8 +144,10 @@ export function resetAuditionRoom() {
   state.pendingOffer = null;
   els.auditionCapBadge.textContent = `枠 ${state.roster.length}/${getMaxCapacity()}`;
   const open = isAuditionWeek(state.turn);
+  const full = state.roster.length >= getMaxCapacity();
   if (els.auditionClosedState) els.auditionClosedState.hidden = open;
-  els.auditionEmptyState.hidden = !open;
+  if (els.auditionFullState) els.auditionFullState.hidden = !(open && full);
+  els.auditionEmptyState.hidden = !open || full;
   els.auditionWaitingState.hidden = true;
   els.candidateCard.hidden = true;
   hideError();
@@ -152,6 +155,7 @@ export function resetAuditionRoom() {
 
 function startCandidateSummon() {
   if (!isAuditionWeek(state.turn)) return;
+  if (state.roster.length >= getMaxCapacity()) { resetAuditionRoom(); return; }
   clearWaitTimer();
   els.auditionEmptyState.hidden = true;
   els.candidateCard.hidden = true;

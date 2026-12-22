@@ -4,8 +4,8 @@ import {
   getMaxCapacity,
   updateAllViews,
   saveGame
-} from "./script.js?v=28";
-import { getRank } from "./audition.js?v=28";
+} from "./script.js?v=29";
+import { getRank } from "./audition.js?v=29";
 
 let editingMemberId = null;
 
