@@ -1,4 +1,4 @@
-import { state, formatYen, getCalendar, SEASON_LABELS, calcIdolPower } from "./script.js?v=27";
+import { state, formatYen, getCalendar, SEASON_LABELS, calcIdolPower } from "./script.js?v=28";
 
 const RIVAL_AGENCIES = [
   "月影プロ",
@@ -118,7 +118,7 @@ function createRivalMember(cat, tier) {
     periodFame: randomInt(range.fame[0], range.fame[1]),
     periodSales: randomInt(range.sales[0], range.sales[1]) * 10000,
     periodWorkCounts: workCounts,
-    superScore: randomInt(250, 450)
+    superScore: randomInt(120, 260)
   };
 }
 
@@ -386,11 +386,12 @@ export function processAwardsCeremony(ceremonyTurn) {
       }));
     }
     {
-      // スーパーアイドル大賞：アイドル力年度増加分 + 名声×0.5 + 紅白出場×50
+      // スーパーアイドル大賞：その年度の活躍だけで判定（累積の貯金は効かない）
+      // アイドル力年度増加分 + 年度名声増加分×2 + その年度の紅白出場×50
       const rivals = Array.from({ length: rivalCount }, () => createRivalMember(null, "annual"));
       const players = playerEntrants(ceremonyTurn, "year", cal.year, false);
       const gainOf = (m) => calcIdolPower(m) - (m.idolPowerYearStart || 0);
-      const superScoreOf = (m) => (m.isRival ? m.superScore : gainOf(m) + (m.fame || 0) * 0.5 + (m.kohakuCount || 0) * 50);
+      const superScoreOf = (m) => (m.isRival ? m.superScore : gainOf(m) + (m.yearFame || 0) * 2 + (m.yearKohaku || 0) * 50);
       const entrants = [...players, ...rivals];
       const topScore = Math.max(...entrants.map(superScoreOf));
       const topMember = entrants.find((m) => superScoreOf(m) === topScore);
@@ -419,6 +420,7 @@ export function processAwardsCeremony(ceremonyTurn) {
       member.yearFame = 0;
       member.yearSales = 0;
       member.yearWorkCounts = {};
+      member.yearKohaku = 0;
       member.idolPowerYearStart = calcIdolPower(member);
     }
     state.awardPool = [];
