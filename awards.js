@@ -1,4 +1,4 @@
-import { state, formatYen, getCalendar, SEASON_LABELS, calcIdolPower } from "./script.js?v=29";
+import { state, formatYen, getCalendar, SEASON_LABELS, calcIdolPower } from "./script.js?v=30";
 
 const RIVAL_AGENCIES = [
   "月影プロ",
@@ -263,6 +263,16 @@ export function processAwardsCeremony(ceremonyTurn) {
   const rivalCount = Math.max(3, state.roster.length);
   const isFebruary = cal.month === 2;
   const results = [];
+
+  // スーパーアイドル大賞のスコアは2月表彰が始まる前の状態で確定させる
+  // （同じ表彰式で先に決まった賞の名声・賞金ボーナスの連鎖を防ぐ）
+  const superScoreSnapshot = new Map();
+  if (isFebruary) {
+    for (const m of [...state.roster, ...(state.awardPool || [])]) {
+      const gain = calcIdolPower(m) - (m.idolPowerYearStart || 0);
+      superScoreSnapshot.set(m.id, gain + (m.yearFame || 0) * 2 + (m.yearKohaku || 0) * 50);
+    }
+  }
   const seasonLabel = cal.seasonLabel;
 
   // --- 季節賞 ---
@@ -391,7 +401,7 @@ export function processAwardsCeremony(ceremonyTurn) {
       const rivals = Array.from({ length: rivalCount }, () => createRivalMember(null, "annual"));
       const players = playerEntrants(ceremonyTurn, "year", cal.year, false);
       const gainOf = (m) => calcIdolPower(m) - (m.idolPowerYearStart || 0);
-      const superScoreOf = (m) => (m.isRival ? m.superScore : gainOf(m) + (m.yearFame || 0) * 2 + (m.yearKohaku || 0) * 50);
+      const superScoreOf = (m) => (m.isRival ? m.superScore : (superScoreSnapshot.get(m.id) ?? gainOf(m) + (m.yearFame || 0) * 2 + (m.yearKohaku || 0) * 50));
       const entrants = [...players, ...rivals];
       const topScore = Math.max(...entrants.map(superScoreOf));
       const topMember = entrants.find((m) => superScoreOf(m) === topScore);
