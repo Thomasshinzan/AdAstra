@@ -7,9 +7,9 @@ import {
   saveGame,
   getCalendar,
   isAuditionWeek
-} from "./script.js?v=30";
-import { refreshMemberOffers } from "./offers.js?v=30";
-import { getAuditionStatMultiplier } from "./facilities.js?v=30";
+} from "./script.js?v=31";
+import { refreshMemberOffers } from "./offers.js?v=31";
+import { getAuditionStatMultiplier } from "./facilities.js?v=31";
 
 const els = {
   auditionCapBadge: document.getElementById("auditionCapBadge"),
