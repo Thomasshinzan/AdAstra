@@ -2,17 +2,17 @@ import {
   initNamePools,
   resetAuditionRoom,
   bindAuditionEvents
-} from "./audition.js?v=42";
+} from "./audition.js?v=43";
 import {
   renderRoster,
   bindRosterEvents,
   openOfferModal
-} from "./roster.js?v=42";
-import { handleEndTurn } from "./turn.js?v=42";
-import { bindAwardEvents, renderTrophyRoom } from "./awards.js?v=42";
-import { renderHallOfFame, bindHallEvents } from "./hall.js?v=42";
-import { renderFacilities, bindFacilitiesEvents } from "./facilities.js?v=42";
-import { bindEventModalEvents } from "./events.js?v=42";
+} from "./roster.js?v=43";
+import { handleEndTurn } from "./turn.js?v=43";
+import { bindAwardEvents, renderTrophyRoom } from "./awards.js?v=43";
+import { renderHallOfFame, bindHallEvents } from "./hall.js?v=43";
+import { renderFacilities, bindFacilitiesEvents } from "./facilities.js?v=43";
+import { bindEventModalEvents } from "./events.js?v=43";
 
 const STORAGE_KEY = "idol_production_save_v7";
 
@@ -125,9 +125,9 @@ export function getAptitudeMultiplier(member, statKey) {
 const APTITUDE_HINTS = [
   "はうれしそうだ",
   "は生き生きとしている",
-  "は楽しそうに仕事を終えた",
-  "は手応えを感じているようだ",
-  "は満足そうな顔をしている"
+  "はやる気を見せている",
+  "は目を輝かせている",
+  "は自信ありげだ"
 ];
 const pendingAptitudeHints = [];
 

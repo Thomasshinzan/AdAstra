@@ -8,9 +8,9 @@ import {
   getCalendar,
   isAuditionWeek,
   randomAptitudeId
-} from "./script.js?v=42";
-import { refreshMemberOffers } from "./offers.js?v=42";
-import { getAuditionStatMultiplier } from "./facilities.js?v=42";
+} from "./script.js?v=43";
+import { refreshMemberOffers } from "./offers.js?v=43";
+import { getAuditionStatMultiplier } from "./facilities.js?v=43";
 
 const els = {
   auditionCapBadge: document.getElementById("auditionCapBadge"),

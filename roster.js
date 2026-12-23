@@ -7,8 +7,8 @@ import {
   ensureAptitude,
   queueAptitudeHint,
   showPendingAptitudeHints
-} from "./script.js?v=42";
-import { getRank } from "./audition.js?v=42";
+} from "./script.js?v=43";
+import { getRank } from "./audition.js?v=43";
 
 let editingMemberId = null;
 
