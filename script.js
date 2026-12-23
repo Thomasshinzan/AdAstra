@@ -2,17 +2,17 @@ import {
   initNamePools,
   resetAuditionRoom,
   bindAuditionEvents
-} from "./audition.js?v=40";
+} from "./audition.js?v=41";
 import {
   renderRoster,
   bindRosterEvents,
   openOfferModal
-} from "./roster.js?v=40";
-import { handleEndTurn } from "./turn.js?v=40";
-import { bindAwardEvents, renderTrophyRoom } from "./awards.js?v=40";
-import { renderHallOfFame, bindHallEvents } from "./hall.js?v=40";
-import { renderFacilities, bindFacilitiesEvents } from "./facilities.js?v=40";
-import { bindEventModalEvents } from "./events.js?v=40";
+} from "./roster.js?v=41";
+import { handleEndTurn } from "./turn.js?v=41";
+import { bindAwardEvents, renderTrophyRoom } from "./awards.js?v=41";
+import { renderHallOfFame, bindHallEvents } from "./hall.js?v=41";
+import { renderFacilities, bindFacilitiesEvents } from "./facilities.js?v=41";
+import { bindEventModalEvents } from "./events.js?v=41";
 
 const STORAGE_KEY = "idol_production_save_v7";
 
@@ -84,6 +84,77 @@ export function cancelContractAllocations(member, contract) {
       }
     }
   }
+}
+
+
+// 得意分野（隠れパラメータ）：部門賞の4部門に対応
+export const APTITUDES = [
+  { id: "music", label: "歌手向き", stats: ["vocal", "dance"] },
+  { id: "acting", label: "演技向き", stats: ["acting"] },
+  { id: "gravure", label: "グラビア向き", stats: ["looks"] },
+  { id: "variety", label: "バラエティ向き", stats: ["personality", "intelligence"] }
+];
+
+export function randomAptitudeId() {
+  return APTITUDES[Math.floor(Math.random() * APTITUDES.length)].id;
+}
+
+// 既存アイドル用：今の能力が一番高い部門で割り当てる
+export function aptitudeByStats(stats) {
+  let best = APTITUDES[0];
+  let bestScore = -1;
+  for (const apt of APTITUDES) {
+    const avg = apt.stats.reduce((sum, k) => sum + (stats?.[k] || 0), 0) / apt.stats.length;
+    if (avg > bestScore) { bestScore = avg; best = apt; }
+  }
+  return best.id;
+}
+
+export function ensureAptitude(member) {
+  if (!member.aptitude) member.aptitude = aptitudeByStats(member.stats);
+  return member.aptitude;
+}
+
+// 得意分野の能力上昇ボーナス：事務所レベル×5%（上限+50%）
+export function getAptitudeMultiplier(member, statKey) {
+  const apt = APTITUDES.find((a) => a.id === member?.aptitude);
+  if (!apt || !apt.stats.includes(statKey)) return 1;
+  return 1 + Math.min(0.5, (state.productionLevel || 1) * 0.05);
+}
+
+const APTITUDE_HINTS = [
+  "はうれしそうだ",
+  "は生き生きとしている",
+  "は楽しそうに仕事を終えた",
+  "は手応えを感じているようだ",
+  "は満足そうな顔をしている"
+];
+const pendingAptitudeHints = [];
+
+export function queueAptitudeHint(memberName) {
+  const hint = APTITUDE_HINTS[Math.floor(Math.random() * APTITUDE_HINTS.length)];
+  pendingAptitudeHints.push(`${memberName}${hint}。`);
+}
+
+export function showPendingAptitudeHints() {
+  if (pendingAptitudeHints.length === 0) return;
+  const modal = document.getElementById("aptitudeHintModal");
+  const body = document.getElementById("aptitudeHintBody");
+  if (!modal || !body) return;
+  const otherOpen = ["eventModal", "awardModal", "gradModal", "actionModal", "auditionGuideModal"]
+    .some((id) => { const el = document.getElementById(id); return el && !el.hidden; });
+  if (otherOpen) {
+    setTimeout(showPendingAptitudeHints, 700);
+    return;
+  }
+  body.innerHTML = "";
+  for (const text of pendingAptitudeHints.splice(0)) {
+    const li = document.createElement("li");
+    li.className = "award-result-item";
+    li.textContent = text;
+    body.appendChild(li);
+  }
+  modal.hidden = false;
 }
 
 export function isAuditionWeek(turn) {
@@ -487,7 +558,8 @@ function loadGame() {
         activeContract: m.activeContract || null,
         forcedRest: Boolean(m.forcedRest),
         offers: Array.isArray(m.offers) ? m.offers : [],
-        actionProgress: m.actionProgress || {}
+        actionProgress: m.actionProgress || {},
+        aptitude: m.aptitude || aptitudeByStats(m.stats)
       }));
     }
   } catch {
@@ -508,6 +580,11 @@ function bindHomeEvents() {
   if (guideLaterBtn) guideLaterBtn.addEventListener("click", () => {
     auditionGuideDismissedTurn = state.turn;
     if (guideModal) guideModal.hidden = true;
+  });
+  const hintModal = document.getElementById("aptitudeHintModal");
+  const hintCloseBtn = document.getElementById("closeAptitudeHintBtn");
+  if (hintCloseBtn) hintCloseBtn.addEventListener("click", () => {
+    if (hintModal) hintModal.hidden = true;
   });
   homeEls.goAuditionBtn.addEventListener("click", () => showScreen("audition"));
   homeEls.goRosterBtn.addEventListener("click", () => showScreen("roster"));

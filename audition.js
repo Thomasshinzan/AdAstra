@@ -6,10 +6,11 @@ import {
   updateAllViews,
   saveGame,
   getCalendar,
-  isAuditionWeek
-} from "./script.js?v=40";
-import { refreshMemberOffers } from "./offers.js?v=40";
-import { getAuditionStatMultiplier } from "./facilities.js?v=40";
+  isAuditionWeek,
+  randomAptitudeId
+} from "./script.js?v=41";
+import { refreshMemberOffers } from "./offers.js?v=41";
+import { getAuditionStatMultiplier } from "./facilities.js?v=41";
 
 const els = {
   auditionCapBadge: document.getElementById("auditionCapBadge"),
@@ -327,6 +328,7 @@ function handleAcceptOffer() {
     forcedRest: false,
     offers: [],
     actionProgress: {},
+    aptitude: randomAptitudeId(),
     stats: { ...state.currentCandidate.stats }
   };
 

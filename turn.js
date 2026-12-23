@@ -1,10 +1,10 @@
-import { state, updateAllViews, saveGame, getCalendar, cancelContractAllocations } from "./script.js?v=40";
-import { calculateMemberSalary } from "./roster.js?v=40";
-import { refreshMemberOffers } from "./offers.js?v=40";
-import { processAwardsCeremony } from "./awards.js?v=40";
-import { checkAndProcessGraduations } from "./hall.js?v=40";
-import { getActionCostMultiplier, getStatGainMultiplier } from "./facilities.js?v=40";
-import { processRandomEvent } from "./events.js?v=40";
+import { state, updateAllViews, saveGame, getCalendar, cancelContractAllocations, getAptitudeMultiplier, ensureAptitude, queueAptitudeHint, showPendingAptitudeHints } from "./script.js?v=41";
+import { calculateMemberSalary } from "./roster.js?v=41";
+import { refreshMemberOffers } from "./offers.js?v=41";
+import { processAwardsCeremony } from "./awards.js?v=41";
+import { checkAndProcessGraduations } from "./hall.js?v=41";
+import { getActionCostMultiplier, getStatGainMultiplier } from "./facilities.js?v=41";
+import { processRandomEvent } from "./events.js?v=41";
 
 function roundProbabilistic(value) {
   const floor = Math.floor(value);
@@ -48,7 +48,7 @@ function applyActionEffects(member, action, scaleMultiplier = 1, fameOverride = 
   for (const [key, tier] of Object.entries(action.effects || {})) {
     if (key === "stamina") continue;
     const baseDelta = rollMagnitude(tier);
-    const facMult = baseDelta > 0 ? getStatGainMultiplier(action.id, key) : 1;
+    const facMult = baseDelta > 0 ? getStatGainMultiplier(action.id, key) * getAptitudeMultiplier(member, key) : 1;
     let scaled = baseDelta > 0 ? roundProbabilistic(baseDelta * scaleMultiplier * facMult) : Math.round(baseDelta * scaleMultiplier * facMult);
     if (key === "fame" && fameOverride !== null) scaled = fameOverride;
 
@@ -98,6 +98,12 @@ function settleCompletedContract(member, contract, action) {
   const scale = 1 + (months - 1) * 0.65;
 
   applyActionEffects(member, action, scale, typeof contract.awardFameTotal === "number" ? contract.awardFameTotal : null);
+
+  // 得意分野に合った仕事を終えたら、30%でほのめかしダイアログ
+  const aptCat = (state.data.awards || []).find((a) => a.id === ensureAptitude(member));
+  if (aptCat && (aptCat.actions || []).includes(action.id) && Math.random() < 0.3) {
+    queueAptitudeHint(member.name);
+  }
 
   const moneyAmount = contract.moneyAmount || 0;
   if (moneyAmount !== 0) {
@@ -242,4 +248,5 @@ export function handleEndTurn() {
   state.turn += 1;
   saveGame();
   updateAllViews();
+  showPendingAptitudeHints();
 }

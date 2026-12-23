@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>アド・アストラ</title>
-  <link rel="stylesheet" href="./style.css?v=40" />
-  <link rel="stylesheet" href="./home.css?v=40" />
-  <link rel="stylesheet" href="./audition.css?v=40" />
-  <link rel="stylesheet" href="./roster.css?v=40" />
+  <link rel="stylesheet" href="./style.css?v=41" />
+  <link rel="stylesheet" href="./home.css?v=41" />
+  <link rel="stylesheet" href="./audition.css?v=41" />
+  <link rel="stylesheet" href="./roster.css?v=41" />
 </head>
 <body>
   <div class="app">
@@ -368,6 +368,19 @@
         <ul id="eventModalBody" class="award-result-list"></ul>
       </div>
     </div>
+    <!-- 得意分野ほのめかしダイアログ -->
+    <div id="aptitudeHintModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="aptitudeHintTitle" hidden>
+      <div class="modal-sheet award-sheet">
+        <div class="modal-header">
+          <div>
+            <span class="modal-sub">事務所</span>
+            <h3 id="aptitudeHintTitle">アイドルの様子</h3>
+          </div>
+          <button type="button" id="closeAptitudeHintBtn" class="modal-close-btn" aria-label="閉じる">✕</button>
+        </div>
+        <ul id="aptitudeHintBody" class="award-result-list"></ul>
+      </div>
+    </div>
     <!-- 面接誘導ダイアログ -->
     <div id="auditionGuideModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="auditionGuideTitle" hidden>
       <div class="modal-sheet award-sheet">
@@ -386,6 +399,6 @@
     </div>
   </div>
 
-  <script type="module" src="./script.js?v=40"></script>
+  <script type="module" src="./script.js?v=41"></script>
 </body>
 </html>
