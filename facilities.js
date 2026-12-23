@@ -3,7 +3,7 @@ import {
   formatYen,
   updateAllViews,
   saveGame
-} from "./script.js?v=36";
+} from "./script.js?v=37";
 
 const els = {
   facilitiesCountBadge: document.getElementById("facilitiesCountBadge"),
@@ -61,6 +61,7 @@ export function getActionIncomeMultiplier(actionId) {
 export function getStatGainMultiplier(actionId, statKey) {
   const facilities = Array.isArray(state.data?.facilities) ? state.data.facilities : [];
   let bonus = 0;
+  const allBonuses = [];
   for (const fac of facilities) {
     if (!hasFacility(fac.id)) continue;
     const fx = fac.effects || {};
@@ -72,9 +73,14 @@ export function getStatGainMultiplier(actionId, statKey) {
       bonus += fx.statGainBonus[actionId][statKey] * effectScale(fac.id);
     }
     if (fx.statGainBonusAll && typeof fx.statGainBonusAll[statKey] === "number") {
-      bonus += fx.statGainBonusAll[statKey] * effectScale(fac.id);
+      allBonuses.push(fx.statGainBonusAll[statKey] * effectScale(fac.id));
     }
   }
+  // 同じ能力の施設が複数ある場合（容姿・知性）は、2つ目以降を半分にして上限+45%に抑える
+  allBonuses.sort((a, b) => b - a);
+  allBonuses.forEach((b, i) => {
+    bonus += i === 0 ? b : b / 2;
+  });
   return 1 + bonus;
 }
 

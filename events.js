@@ -1,4 +1,4 @@
-import { state, formatYen, cancelContractAllocations } from "./script.js?v=36";
+import { state, formatYen, cancelContractAllocations } from "./script.js?v=37";
 
 const els = {
   eventModal: document.getElementById("eventModal"),
