@@ -1,4 +1,4 @@
-import { state, formatYen, getCalendar, SEASON_LABELS, calcIdolPower } from "./script.js?v=41";
+import { state, formatYen, getCalendar, SEASON_LABELS, calcIdolPower } from "./script.js?v=42";
 
 const RIVAL_AGENCIES = [
   "月影プロ",

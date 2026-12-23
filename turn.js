@@ -1,10 +1,10 @@
-import { state, updateAllViews, saveGame, getCalendar, cancelContractAllocations, getAptitudeMultiplier, ensureAptitude, queueAptitudeHint, showPendingAptitudeHints } from "./script.js?v=41";
-import { calculateMemberSalary } from "./roster.js?v=41";
-import { refreshMemberOffers } from "./offers.js?v=41";
-import { processAwardsCeremony } from "./awards.js?v=41";
-import { checkAndProcessGraduations } from "./hall.js?v=41";
-import { getActionCostMultiplier, getStatGainMultiplier } from "./facilities.js?v=41";
-import { processRandomEvent } from "./events.js?v=41";
+import { state, updateAllViews, saveGame, getCalendar, cancelContractAllocations, getAptitudeMultiplier } from "./script.js?v=42";
+import { calculateMemberSalary } from "./roster.js?v=42";
+import { refreshMemberOffers } from "./offers.js?v=42";
+import { processAwardsCeremony } from "./awards.js?v=42";
+import { checkAndProcessGraduations } from "./hall.js?v=42";
+import { getActionCostMultiplier, getStatGainMultiplier } from "./facilities.js?v=42";
+import { processRandomEvent } from "./events.js?v=42";
 
 function roundProbabilistic(value) {
   const floor = Math.floor(value);
@@ -99,11 +99,6 @@ function settleCompletedContract(member, contract, action) {
 
   applyActionEffects(member, action, scale, typeof contract.awardFameTotal === "number" ? contract.awardFameTotal : null);
 
-  // 得意分野に合った仕事を終えたら、30%でほのめかしダイアログ
-  const aptCat = (state.data.awards || []).find((a) => a.id === ensureAptitude(member));
-  if (aptCat && (aptCat.actions || []).includes(action.id) && Math.random() < 0.3) {
-    queueAptitudeHint(member.name);
-  }
 
   const moneyAmount = contract.moneyAmount || 0;
   if (moneyAmount !== 0) {
@@ -248,5 +243,4 @@ export function handleEndTurn() {
   state.turn += 1;
   saveGame();
   updateAllViews();
-  showPendingAptitudeHints();
 }

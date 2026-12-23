@@ -3,9 +3,12 @@ import {
   formatYen,
   getMaxCapacity,
   updateAllViews,
-  saveGame
-} from "./script.js?v=41";
-import { getRank } from "./audition.js?v=41";
+  saveGame,
+  ensureAptitude,
+  queueAptitudeHint,
+  showPendingAptitudeHints
+} from "./script.js?v=42";
+import { getRank } from "./audition.js?v=42";
 
 let editingMemberId = null;
 
@@ -350,6 +353,12 @@ export function bindRosterEvents() {
       saveGame();
       closeOfferModal();
       updateAllViews();
+      // 得意分野に合った仕事を選んだ直後に、30%でほのめかしダイアログ
+      const aptCat = (state.data.awards || []).find((a) => a.id === ensureAptitude(member));
+      if (aptCat && (aptCat.actions || []).includes(chosen.actionId) && Math.random() < 0.3) {
+        queueAptitudeHint(member.name);
+        showPendingAptitudeHints();
+      }
     }
   });
 
