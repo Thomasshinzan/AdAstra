@@ -748,7 +748,7 @@
         "intelligence": 0.35
       },
       "effects": {
-        "personality": 1,
+        "personality": 2,
         "intelligence": 1,
         "stamina": -1,
         "fame": 1
@@ -1056,7 +1056,7 @@
       },
       "effects": {
         "intelligence": 1,
-        "personality": 1,
+        "personality": 2,
         "stamina": -1,
         "fame": 1
       },

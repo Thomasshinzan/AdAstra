@@ -1,4 +1,4 @@
-import { state, formatYen, getCalendar, SEASON_LABELS, calcIdolPower } from "./script.js?v=38";
+import { state, formatYen, getCalendar, SEASON_LABELS, calcIdolPower } from "./script.js?v=39";
 
 const RIVAL_AGENCIES = [
   "月影プロ",
@@ -79,7 +79,7 @@ function generateRivalName() {
 
 // ライバルの強さは期間で段階付け（季節 < 新人 < 年間）
 const RIVAL_TIERS = {
-  seasonal: { fame: [8, 20], sales: [40, 160], work: [2, 3], stat: [130, 190], catBonus: [20, 40] },
+  seasonal: { fame: [8, 20], sales: [40, 160], work: [1, 3], stat: [120, 175], catBonus: [15, 35] },
   rookie: { fame: [8, 25], sales: [40, 200], work: [1, 4], stat: [120, 180], catBonus: [20, 40] },
   annual: { fame: [30, 65], sales: [150, 500], work: [3, 6], stat: [150, 210], catBonus: [25, 45] }
 };
