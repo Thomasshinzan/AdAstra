@@ -1,4 +1,4 @@
-import { state, formatYen, getCalendar, SEASON_LABELS, calcIdolPower } from "./script.js?v=37";
+import { state, formatYen, getCalendar, SEASON_LABELS, calcIdolPower } from "./script.js?v=38";
 
 const RIVAL_AGENCIES = [
   "月影プロ",
@@ -187,7 +187,7 @@ function playerEntrants(ceremonyTurn, period, fiscalYear, rookieOnly, cat) {
   });
 }
 
-function judgeAward({ key, label, fullLabel, section, prize, fameBonus, isGrand, entrants, scoreFn, period, fiscalYear, ceremonyTurn, superInfo }) {
+function judgeAward({ key, label, fullLabel, section, prize, fameBonus, isGrand, entrants, scoreFn, period, fiscalYear, ceremonyTurn, superInfo, cat }) {
   const scored = entrants.map((member) => ({ member, score: scoreFn(member) }));
   scored.sort((a, b) => b.score - a.score);
   const top = scored[0];
@@ -237,6 +237,17 @@ function judgeAward({ key, label, fullLabel, section, prize, fameBonus, isGrand,
   }
 
   const view = periodView(winner, period);
+  let catInfo = null;
+  if (cat && playerBest) {
+    const m = playerBest.entry.member;
+    const statKeys = cat.stats || [];
+    const statAvg = statKeys.length
+      ? statKeys.reduce((sum, k) => sum + (m.stats?.[k] || 0), 0) / statKeys.length
+      : 0;
+    const wc = periodView(m, period).workCounts;
+    const workMonths = (cat.actions || []).reduce((sum, id) => sum + (wc[id] || 0), 0);
+    catInfo = { score: playerBest.entry.score, statAvg, workMonths };
+  }
   return {
     section,
     label,
@@ -250,6 +261,7 @@ function judgeAward({ key, label, fullLabel, section, prize, fameBonus, isGrand,
     periodFame: view.fame,
     periodSales: view.sales,
     superInfo: superInfo || null,
+    catInfo,
     playerBestName: playerBest ? playerBest.entry.member.name : "",
     playerBestRank: playerBest ? playerBest.rank : -1,
     scoreDiff: playerBest ? Math.max(0, top.score - playerBest.entry.score) : 0
@@ -296,6 +308,7 @@ export function processAwardsCeremony(ceremonyTurn) {
       isGrand: false,
       entrants: [...playerEntrants(ceremonyTurn, "season", cal.year, false, cat), ...rivals],
       scoreFn: (m) => calcCategoryScore(m, cat, "season"),
+      cat,
       period: "season",
       fiscalYear: cal.year,
       ceremonyTurn
@@ -346,6 +359,7 @@ export function processAwardsCeremony(ceremonyTurn) {
         isGrand: false,
         entrants: [...playerEntrants(ceremonyTurn, "year", cal.year, true, cat), ...rivals],
         scoreFn: (m) => calcCategoryScore(m, cat, "year"),
+        cat,
         period: "year",
         fiscalYear: cal.year,
         ceremonyTurn
@@ -380,6 +394,7 @@ export function processAwardsCeremony(ceremonyTurn) {
         isGrand: false,
         entrants: [...playerEntrants(ceremonyTurn, "year", cal.year, false, cat), ...rivals],
         scoreFn: (m) => calcCategoryScore(m, cat, "year"),
+        cat,
         period: "year",
         fiscalYear: cal.year,
         ceremonyTurn
@@ -502,10 +517,14 @@ function renderAwardModal(cal, results, isFebruary) {
       } else {
         detail.textContent = r.isGrand
           ? `${rewardText}（期間名声+${Math.round(r.periodFame)} / 売上${formatYen(Math.round(r.periodSales))}）`
-          : rewardText;
+          : r.catInfo
+            ? `${rewardText}（スコア${Math.round(r.catInfo.score)}pt：能力平均${Math.round(r.catInfo.statAvg)}×10＋対象仕事${r.catInfo.workMonths}ヶ月×700）`
+            : rewardText;
       }
     } else if (r.playerBestName) {
-      detail.textContent = `自社最高: ${r.playerBestName}（${r.playerBestRank}位・差 ${r.scoreDiff}pt）`;
+      detail.textContent = r.catInfo
+        ? `自社最高: ${r.playerBestName}（${r.playerBestRank}位・差 ${Math.round(r.scoreDiff)}pt／スコア${Math.round(r.catInfo.score)}pt：能力平均${Math.round(r.catInfo.statAvg)}×10＋対象仕事${r.catInfo.workMonths}ヶ月×700）`
+        : `自社最高: ${r.playerBestName}（${r.playerBestRank}位・差 ${Math.round(r.scoreDiff)}pt）`;
     } else {
       detail.textContent = "自社からは対象者なし";
     }
