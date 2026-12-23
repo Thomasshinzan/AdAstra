@@ -100,7 +100,8 @@
         "musicFest",
         "musicShow",
         "musical",
-        "nationalTour"
+        "nationalTour",
+        "anison"
       ]
     },
     {
@@ -921,11 +922,11 @@
       },
       "effects": {
         "vocal": 1,
-        "dance": 1,
+        "dance": 2,
         "fame": 2,
         "stamina": -2
       },
-      "desc": "[名声150] 歌唱+ / ダンス+ / 名声++ / 体力--"
+      "desc": "[名声150] 歌唱+ / ダンス++ / 名声++ / 体力--"
     },
     {
       "id": "live",
@@ -943,11 +944,11 @@
       },
       "effects": {
         "vocal": 2,
-        "dance": 1,
+        "dance": 2,
         "stamina": -2,
         "fame": 2
       },
-      "desc": "[名声200] 歌唱++ / ダンス+ / 名声++ / 体力--"
+      "desc": "[名声200] 歌唱++ / ダンス++ / 名声++ / 体力--"
     },
     {
       "id": "nationalTour",
@@ -1102,6 +1103,28 @@
         "fame": 2
       },
       "desc": "[名声150] 歌唱++ / 名声++ / 体力-"
+    },
+    {
+      "id": "anison",
+      "label": "アニソンタイアップ",
+      "category": "request",
+      "requiredFame": 100,
+      "earnsMoney": true,
+      "funds": 2,
+      "minMonths": 1,
+      "maxMonths": 2,
+      "baseWeight": 12,
+      "statWeights": {
+        "vocal": 0.5,
+        "dance": 0.2
+      },
+      "effects": {
+        "vocal": 2,
+        "dance": 1,
+        "fame": 2,
+        "stamina": -1
+      },
+      "desc": "[名声100] 歌唱++ / ダンス+ / 名声++ / 体力-"
     },
     {
       "id": "domeLive",

@@ -1,4 +1,4 @@
-import { state, formatYen, getCalendar, SEASON_LABELS, calcIdolPower } from "./script.js?v=43";
+import { state, formatYen, getCalendar, SEASON_LABELS, calcIdolPower } from "./script.js?v=44";
 
 const RIVAL_AGENCIES = [
   "月影プロ",
@@ -149,9 +149,10 @@ function calcCategoryScore(member, cat, period) {
   let score = 0;
   const statKeys = cat.stats || [];
   if (statKeys.length > 0) {
-    // 2能力部門（音楽・バラエティ）も1能力部門と釣り合うよう平均で計算
-    const statSum = statKeys.reduce((sum, k) => sum + (member.stats?.[k] || 0), 0);
-    score += (statSum / statKeys.length) * 10;
+    // 2能力部門（音楽・バラエティ）は高い方を重く見る（偏りで不利になりすぎないように）
+    const vals = statKeys.map((k) => member.stats?.[k] || 0).sort((a, b) => b - a);
+    const statValue = vals.length === 1 ? vals[0] : vals[0] * 0.6 + vals[1] * 0.4;
+    score += statValue * 10;
   }
   const workCounts = periodView(member, period).workCounts;
   for (const actId of cat.actions || []) {
@@ -241,9 +242,8 @@ function judgeAward({ key, label, fullLabel, section, prize, fameBonus, isGrand,
   if (cat && playerBest) {
     const m = playerBest.entry.member;
     const statKeys = cat.stats || [];
-    const statAvg = statKeys.length
-      ? statKeys.reduce((sum, k) => sum + (m.stats?.[k] || 0), 0) / statKeys.length
-      : 0;
+    const vals = statKeys.map((k) => m.stats?.[k] || 0).sort((a, b) => b - a);
+    const statAvg = vals.length === 0 ? 0 : vals.length === 1 ? vals[0] : vals[0] * 0.6 + vals[1] * 0.4;
     const wc = periodView(m, period).workCounts;
     const workMonths = (cat.actions || []).reduce((sum, id) => sum + (wc[id] || 0), 0);
     catInfo = { score: playerBest.entry.score, statAvg, workMonths };
@@ -518,12 +518,12 @@ function renderAwardModal(cal, results, isFebruary) {
         detail.textContent = r.isGrand
           ? `${rewardText}（期間名声+${Math.round(r.periodFame)} / 売上${formatYen(Math.round(r.periodSales))}）`
           : r.catInfo
-            ? `${rewardText}（スコア${Math.round(r.catInfo.score)}pt：能力平均${Math.round(r.catInfo.statAvg)}×10＋対象仕事${r.catInfo.workMonths}ヶ月×700）`
+            ? `${rewardText}（スコア${Math.round(r.catInfo.score)}pt：能力換算${Math.round(r.catInfo.statAvg)}×10＋対象仕事${r.catInfo.workMonths}ヶ月×700）`
             : rewardText;
       }
     } else if (r.playerBestName) {
       detail.textContent = r.catInfo
-        ? `自社最高: ${r.playerBestName}（${r.playerBestRank}位・差 ${Math.round(r.scoreDiff)}pt／スコア${Math.round(r.catInfo.score)}pt：能力平均${Math.round(r.catInfo.statAvg)}×10＋対象仕事${r.catInfo.workMonths}ヶ月×700）`
+        ? `自社最高: ${r.playerBestName}（${r.playerBestRank}位・差 ${Math.round(r.scoreDiff)}pt／スコア${Math.round(r.catInfo.score)}pt：能力換算${Math.round(r.catInfo.statAvg)}×10＋対象仕事${r.catInfo.workMonths}ヶ月×700）`
         : `自社最高: ${r.playerBestName}（${r.playerBestRank}位・差 ${Math.round(r.scoreDiff)}pt）`;
     } else {
       detail.textContent = "自社からは対象者なし";
