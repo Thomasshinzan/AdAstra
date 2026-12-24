@@ -9,8 +9,8 @@ import {
   showPendingAptitudeHints,
   ROLE_BADGES,
   roleBadgeOf
-} from "./script.js?v=45";
-import { getRank } from "./audition.js?v=45";
+} from "./script.js?v=46";
+import { getRank } from "./audition.js?v=46";
 
 let editingMemberId = null;
 
@@ -32,7 +32,7 @@ export function calculateMemberSalary(member) {
   const extraLevels = progressList.reduce((sum, p) => sum + Math.max(0, (p.lv || 1) - 1), 0);
   const levelBonus = extraLevels * (cfg.salaryPerActionLevel || 3000);
 
-  return Math.round((base + fameBonus + levelBonus) / 1000) * 1000;
+  return Math.round(((base + fameBonus + levelBonus) * (member.salaryMultiplier || 1)) / 1000) * 1000;
 }
 
 export function openOfferModal(member) {

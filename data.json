@@ -101,7 +101,8 @@
         "musicShow",
         "musical",
         "nationalTour",
-        "anison"
+        "anison",
+        "mvAppearance"
       ]
     },
     {
@@ -118,7 +119,10 @@
         "reenactment",
         "voiceActor",
         "drama",
-        "movie"
+        "movie",
+        "cmExtra",
+        "cosplayEvent",
+        "mvAppearance"
       ]
     },
     {
@@ -136,7 +140,9 @@
         "fashionShow",
         "photoBook",
         "cm",
-        "gravureShoot"
+        "gravureShoot",
+        "cmExtra",
+        "cosplayEvent"
       ]
     },
     {
@@ -1167,6 +1173,74 @@
         "stamina": -1
       },
       "desc": "[名声30] 容姿++ / 名声+ / 体力-"
+    },
+    {
+      "id": "cmExtra",
+      "label": "CMの端役",
+      "category": "request",
+      "requiredFame": 0,
+      "maxFame": 100,
+      "earnsMoney": true,
+      "funds": 1,
+      "minMonths": 1,
+      "maxMonths": 1,
+      "baseWeight": 14,
+      "statWeights": {
+        "looks": 0.4,
+        "acting": 0.4
+      },
+      "effects": {
+        "looks": 1,
+        "acting": 1,
+        "stamina": -1
+      },
+      "desc": "容姿+ / 演技+ / 体力-"
+    },
+    {
+      "id": "cosplayEvent",
+      "label": "コスプレイベント",
+      "category": "request",
+      "requiredFame": 0,
+      "maxFame": 150,
+      "earnsMoney": true,
+      "funds": 1,
+      "minMonths": 1,
+      "maxMonths": 2,
+      "baseWeight": 13,
+      "statWeights": {
+        "looks": 0.5,
+        "acting": 0.3
+      },
+      "effects": {
+        "looks": 2,
+        "acting": 1,
+        "fame": 1,
+        "stamina": -1
+      },
+      "desc": "容姿++ / 演技+ / 名声+ / 体力-"
+    },
+    {
+      "id": "mvAppearance",
+      "label": "有名アーチストのMV出演",
+      "category": "request",
+      "requiredFame": 0,
+      "maxFame": 200,
+      "earnsMoney": true,
+      "funds": 1,
+      "minMonths": 1,
+      "maxMonths": 2,
+      "baseWeight": 12,
+      "statWeights": {
+        "acting": 0.4,
+        "dance": 0.4
+      },
+      "effects": {
+        "acting": 1,
+        "dance": 2,
+        "fame": 1,
+        "stamina": -1
+      },
+      "desc": "演技+ / ダンス++ / 名声+ / 体力-"
     }
   ],
   "surnamesTop100": [

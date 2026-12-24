@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>アド・アストラ</title>
-  <link rel="stylesheet" href="./style.css?v=45" />
-  <link rel="stylesheet" href="./home.css?v=45" />
-  <link rel="stylesheet" href="./audition.css?v=45" />
-  <link rel="stylesheet" href="./roster.css?v=45" />
+  <link rel="stylesheet" href="./style.css?v=46" />
+  <link rel="stylesheet" href="./home.css?v=46" />
+  <link rel="stylesheet" href="./audition.css?v=46" />
+  <link rel="stylesheet" href="./roster.css?v=46" />
 </head>
 <body>
   <div class="app">
@@ -355,6 +355,23 @@
       </div>
     </div>
 
+    <!-- カンスト引退回避モーダル -->
+    <div id="capModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="capModalTitle" hidden>
+      <div class="modal-sheet award-sheet">
+        <div class="modal-header">
+          <div>
+            <span class="modal-sub">能力カンスト</span>
+            <h3 id="capModalTitle">引退の相談</h3>
+          </div>
+        </div>
+        <p id="capModalText" style="padding:0 16px;line-height:1.7"></p>
+        <div style="display:flex;gap:10px;padding:0 16px 16px">
+          <button type="button" id="capRetireBtn" class="btn-role" style="flex:1;min-height:44px">引退する</button>
+          <button type="button" id="capStayBtn" class="btn-role" style="flex:1;min-height:44px">給料2倍で残留</button>
+        </div>
+      </div>
+    </div>
+
     <!-- ランダムイベントモーダル -->
     <div id="eventModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="eventModalTitle" hidden>
       <div class="modal-sheet award-sheet">
@@ -399,6 +416,6 @@
     </div>
   </div>
 
-  <script type="module" src="./script.js?v=45"></script>
+  <script type="module" src="./script.js?v=46"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
-import { state, formatYen, formatCalendar } from "./script.js?v=45";
-import { getRank } from "./audition.js?v=45";
+import { state, formatYen, formatCalendar, saveGame, updateAllViews } from "./script.js?v=46";
+import { getRank } from "./audition.js?v=46";
 
 const els = {
   hallCountBadge: document.getElementById("hallCountBadge"),
@@ -10,24 +10,38 @@ const els = {
   closeGradModalBtn: document.getElementById("closeGradModalBtn")
 };
 
-export function checkAndProcessGraduations(currentTurn) {
-  const maxStat = state.data.gameConfig.maxStat || 200;
+const capQueue = [];
+let capShowing = false;
+
+function showNextCapDialog() {
+  if (capShowing || capQueue.length === 0) return;
+  const { memberId, statKey, statLabel } = capQueue[0];
+  const member = state.roster.find((m) => String(m.id) === String(memberId));
+  if (!member) { capQueue.shift(); showNextCapDialog(); return; }
+  const modal = document.getElementById("capModal");
+  const text = document.getElementById("capModalText");
+  if (!modal || !text) return;
+  capShowing = true;
+  const nextMult = (member.salaryMultiplier || 1) * 2;
+  text.textContent = `${member.name}の${statLabel}が300に到達しました。引退しますか？給料を${nextMult}倍（現在比2倍）にすれば、別の能力が300に到達するまで残留できます。`;
+  modal.hidden = false;
+  document.getElementById("capRetireBtn").onclick = () => {
+    modal.hidden = true; capShowing = false; capQueue.shift();
+    graduateMember(member, statKey, state.turn);
+    saveGame(); updateAllViews(); showNextCapDialog();
+  };
+  document.getElementById("capStayBtn").onclick = () => {
+    modal.hidden = true; capShowing = false; capQueue.shift();
+    if (!Array.isArray(member.cappedStats)) member.cappedStats = [];
+    member.cappedStats.push(statKey);
+    member.salaryMultiplier = nextMult;
+    saveGame(); updateAllViews(); showNextCapDialog();
+  };
+}
+
+function graduateMember(member, triggeredKey, currentTurn) {
   const careerMap = state.data.graduationCareers || {};
-  const graduated = [];
-  const remaining = [];
-
-  for (const member of state.roster) {
-    let triggeredKey = null;
-    for (const def of state.data.statDefs) {
-      const val = member.stats?.[def.key] ?? 0;
-      if (val >= maxStat) {
-        triggeredKey = def.key;
-        break;
-      }
-    }
-
-    const ageGraduation = (member.age || 0) >= 30;
-    if (triggeredKey || ageGraduation) {
+  {
       if (!triggeredKey) {
         // 30歳での独立は一番高い能力の進路にする
         let bestVal = -1;
@@ -51,7 +65,6 @@ export function checkAndProcessGraduations(currentTurn) {
       };
       if (!Array.isArray(state.alumni)) state.alumni = [];
       state.alumni.unshift(record);
-      graduated.push(record);
       // 卒業した季節・年度の賞レース資格を残す
       if (!Array.isArray(state.awardPool)) state.awardPool = [];
       state.awardPool.push({
@@ -79,15 +92,34 @@ export function checkAndProcessGraduations(currentTurn) {
         yearWorkCounts: { ...(member.yearWorkCounts || {}) },
         awards: []
       });
-    } else {
-      remaining.push(member);
+  }
+  state.roster = state.roster.filter((m) => String(m.id) !== String(member.id));
+  renderGradModal(currentTurn, [record]);
+}
+
+export function checkAndProcessGraduations(currentTurn) {
+  const maxStat = state.data.gameConfig.maxStat || 200;
+  for (const member of [...state.roster]) {
+    if ((member.age || 0) >= 30) {
+      let triggeredKey = null; let bestVal = -1;
+      for (const def of state.data.statDefs) {
+        const val = member.stats?.[def.key] ?? 0;
+        if (val > bestVal) { bestVal = val; triggeredKey = def.key; }
+      }
+      graduateMember(member, triggeredKey, currentTurn);
+      continue;
+    }
+    const capped = Array.isArray(member.cappedStats) ? member.cappedStats : [];
+    for (const def of state.data.statDefs) {
+      if ((member.stats?.[def.key] ?? 0) >= maxStat && !capped.includes(def.key)) {
+        if (!capQueue.some((q) => String(q.memberId) === String(member.id) && q.statKey === def.key)) {
+          capQueue.push({ memberId: member.id, statKey: def.key, statLabel: def.label });
+        }
+        break;
+      }
     }
   }
-
-  if (graduated.length > 0) {
-    state.roster = remaining;
-    renderGradModal(currentTurn, graduated);
-  }
+  showNextCapDialog();
 }
 
 function renderGradModal(currentTurn, records) {
