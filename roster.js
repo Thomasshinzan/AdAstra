@@ -6,9 +6,11 @@ import {
   saveGame,
   ensureAptitude,
   queueAptitudeHint,
-  showPendingAptitudeHints
-} from "./script.js?v=44";
-import { getRank } from "./audition.js?v=44";
+  showPendingAptitudeHints,
+  ROLE_BADGES,
+  roleBadgeOf
+} from "./script.js?v=45";
+import { getRank } from "./audition.js?v=45";
 
 let editingMemberId = null;
 
@@ -225,13 +227,14 @@ export function renderRoster() {
     badges.append(fameBadge, salaryBadge);
     identity.append(nameRow, badges);
 
-    const releaseBtn = document.createElement("button");
-    releaseBtn.type = "button";
-    releaseBtn.className = "btn-release";
-    releaseBtn.textContent = "契約解除";
-    releaseBtn.dataset.releaseId = member.id;
+    const roleBtn = document.createElement("button");
+    roleBtn.type = "button";
+    roleBtn.className = "btn-role";
+    const role = roleBadgeOf(member);
+    roleBtn.textContent = role ? `${role.icon} ${role.label}` : "役割なし";
+    roleBtn.dataset.roleId = member.id;
 
-    top.append(identity, releaseBtn);
+    top.append(identity, roleBtn);
 
     const staminaVal = typeof member.stamina === "number" ? member.stamina : maxStamina;
     const staminaRow = document.createElement("div");
@@ -303,12 +306,15 @@ export function renderRoster() {
 
 export function bindRosterEvents() {
   els.rosterList.addEventListener("click", (e) => {
-    const releaseBtn = e.target.closest(".btn-release");
-    if (releaseBtn) {
-      const { releaseId } = releaseBtn.dataset;
-      state.roster = state.roster.filter((m) => String(m.id) !== String(releaseId));
-      saveGame();
-      updateAllViews();
+    const roleBtn = e.target.closest(".btn-role");
+    if (roleBtn) {
+      const member = state.roster.find((m) => String(m.id) === String(roleBtn.dataset.roleId));
+      if (member) {
+        const idx = ROLE_BADGES.findIndex((r) => r.id === member.role);
+        member.role = idx + 1 < ROLE_BADGES.length ? ROLE_BADGES[idx + 1].id : null;
+        saveGame();
+        updateAllViews();
+      }
     }
   });
 

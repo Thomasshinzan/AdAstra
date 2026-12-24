@@ -2,17 +2,17 @@ import {
   initNamePools,
   resetAuditionRoom,
   bindAuditionEvents
-} from "./audition.js?v=44";
+} from "./audition.js?v=45";
 import {
   renderRoster,
   bindRosterEvents,
   openOfferModal
-} from "./roster.js?v=44";
-import { handleEndTurn } from "./turn.js?v=44";
-import { bindAwardEvents, renderTrophyRoom } from "./awards.js?v=44";
-import { renderHallOfFame, bindHallEvents } from "./hall.js?v=44";
-import { renderFacilities, bindFacilitiesEvents } from "./facilities.js?v=44";
-import { bindEventModalEvents } from "./events.js?v=44";
+} from "./roster.js?v=45";
+import { handleEndTurn } from "./turn.js?v=45";
+import { bindAwardEvents, renderTrophyRoom } from "./awards.js?v=45";
+import { renderHallOfFame, bindHallEvents } from "./hall.js?v=45";
+import { renderFacilities, bindFacilitiesEvents } from "./facilities.js?v=45";
+import { bindEventModalEvents } from "./events.js?v=45";
 
 const STORAGE_KEY = "idol_production_save_v7";
 
@@ -94,6 +94,17 @@ export const APTITUDES = [
   { id: "gravure", label: "グラビア向き", stats: ["looks"] },
   { id: "variety", label: "バラエティ向き", stats: ["personality", "intelligence"] }
 ];
+
+// 役割バッジ（プレーヤーが決める目印。隠れパラメータとは無関係、効果なし）
+export const ROLE_BADGES = [
+  { id: "music", icon: "🎤", label: "歌手" },
+  { id: "acting", icon: "🎭", label: "演技" },
+  { id: "gravure", icon: "📸", label: "グラビア" },
+  { id: "variety", icon: "📺", label: "バラエティ" }
+];
+export function roleBadgeOf(member) {
+  return ROLE_BADGES.find((r) => r.id === member.role) || null;
+}
 
 export function randomAptitudeId() {
   return APTITUDES[Math.floor(Math.random() * APTITUDES.length)].id;
@@ -413,7 +424,8 @@ function renderHomeIdolBoard() {
 
     const name = document.createElement("span");
     name.className = "home-idol-name";
-    name.textContent = `${member.name}（体力 ${staminaVal}/${maxStamina}）`;
+    const role = roleBadgeOf(member);
+    name.textContent = `${role ? role.icon + " " : ""}${member.name}（体力 ${staminaVal}/${maxStamina}）`;
 
     const salesVal = document.createElement("span");
     salesVal.className = "home-sales-val";
