@@ -1,5 +1,6 @@
-import { state, formatYen, formatCalendar, saveGame, updateAllViews } from "./script.js?v=46";
-import { getRank } from "./audition.js?v=46";
+import { state, formatYen, formatCalendar, saveGame, updateAllViews } from "./script.js?v=47";
+import { getRank } from "./audition.js?v=47";
+import { calculateMemberSalary } from "./roster.js?v=47";
 
 const els = {
   hallCountBadge: document.getElementById("hallCountBadge"),
@@ -23,7 +24,9 @@ function showNextCapDialog() {
   if (!modal || !text) return;
   capShowing = true;
   const nextMult = (member.salaryMultiplier || 1) * 2;
-  text.textContent = `${member.name}の${statLabel}が300に到達しました。引退しますか？給料を${nextMult}倍（現在比2倍）にすれば、別の能力が300に到達するまで残留できます。`;
+  const curSalary = calculateMemberSalary(member);
+  const nextSalary = Math.round((curSalary * 2) / 1000) * 1000;
+  text.textContent = `${member.name}の${statLabel}が300に到達しました。引退しますか？給料を2倍（月給${formatYen(curSalary)}→${formatYen(nextSalary)}）にすれば、別の能力が300に到達するまで残留できます。`;
   modal.hidden = false;
   document.getElementById("capRetireBtn").onclick = () => {
     modal.hidden = true; capShowing = false; capQueue.shift();
@@ -35,6 +38,7 @@ function showNextCapDialog() {
     if (!Array.isArray(member.cappedStats)) member.cappedStats = [];
     member.cappedStats.push(statKey);
     member.salaryMultiplier = nextMult;
+    member.salary = calculateMemberSalary(member);
     saveGame(); updateAllViews(); showNextCapDialog();
   };
 }
@@ -115,7 +119,6 @@ export function checkAndProcessGraduations(currentTurn) {
         if (!capQueue.some((q) => String(q.memberId) === String(member.id) && q.statKey === def.key)) {
           capQueue.push({ memberId: member.id, statKey: def.key, statLabel: def.label });
         }
-        break;
       }
     }
   }

@@ -9,8 +9,8 @@ import {
   showPendingAptitudeHints,
   ROLE_BADGES,
   roleBadgeOf
-} from "./script.js?v=46";
-import { getRank } from "./audition.js?v=46";
+} from "./script.js?v=47";
+import { getRank } from "./audition.js?v=47";
 
 let editingMemberId = null;
 

@@ -2,17 +2,17 @@ import {
   initNamePools,
   resetAuditionRoom,
   bindAuditionEvents
-} from "./audition.js?v=46";
+} from "./audition.js?v=47";
 import {
   renderRoster,
   bindRosterEvents,
   openOfferModal
-} from "./roster.js?v=46";
-import { handleEndTurn } from "./turn.js?v=46";
-import { bindAwardEvents, renderTrophyRoom } from "./awards.js?v=46";
-import { renderHallOfFame, bindHallEvents } from "./hall.js?v=46";
-import { renderFacilities, bindFacilitiesEvents } from "./facilities.js?v=46";
-import { bindEventModalEvents } from "./events.js?v=46";
+} from "./roster.js?v=47";
+import { handleEndTurn } from "./turn.js?v=47";
+import { bindAwardEvents, renderTrophyRoom } from "./awards.js?v=47";
+import { renderHallOfFame, bindHallEvents, checkAndProcessGraduations } from "./hall.js?v=47";
+import { renderFacilities, bindFacilitiesEvents } from "./facilities.js?v=47";
+import { bindEventModalEvents } from "./events.js?v=47";
 
 const STORAGE_KEY = "idol_production_save_v7";
 
@@ -656,6 +656,7 @@ async function init() {
     bindEventModalEvents();
     updateAllViews();
     showScreen("home");
+    checkAndProcessGraduations(state.turn);
   } catch (err) {
     homeEls.homeMsg.textContent = err.message;
     homeEls.homeMsg.hidden = false;
